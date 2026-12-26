@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_AUDIO_SETTINGS,
+  DEFAULT_UNICORN_CONFIG,
+  createDefaultGameProgress,
+  type AudioSettings,
+  type GameProgress,
+  type UnicornConfig,
+} from '../types';
+import {
+  STORAGE_KEYS,
+  clearAllSavedData,
+  loadAudioSettings,
+  loadGameProgress,
+  loadUnicornConfig,
+  recordChallengeCompletion,
+  sanitizeAudioSettings,
+  sanitizeGameProgress,
+  sanitizeUnicornConfig,
+  saveAudioSettings,
+  saveGameProgress,
+  saveUnicornConfig,
+  type StorageLike,
+} from './storage';
+
+class MemoryStorage implements StorageLike {
+  private readonly data = new Map<string, string>();
+
+  getItem(key: string): string | null {
+    return this.data.has(key) ? (this.data.get(key) ?? null) : null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.data.set(key, value);
+  }
+
+  removeItem(key: string): void {
+    this.data.delete(key);
+  }
+}
+
+function createThrowingStorage(): StorageLike {
+  return {
+    getItem() {
+      throw new Error('SecurityError: storage denied');
+    },
+    setItem() {
+      throw new Error('QuotaExceededError: storage full');
+    },
+    removeItem() {
+      throw new Error('SecurityError: storage denied');
+    },
+  };
+}
+
+describe('UnicornConfig persistence', () => {
+  it('returns default unicorn config when storage is empty', () => {
+    const storage = new MemoryStorage();
+    expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
+  });
+
+  it('saves and reloads a custom unicorn config', () => {
+    const storage = new MemoryStorage();
+    const custom: UnicornConfig = {
+      bodyColor: 'lavender-dream',
+      maneColor: 'mermaid-aqua',
+      maneStyle: 'starlight',
+      hornStyle: 'crystal',
+      wingStyle: 'butterfly',
+      accessory: 'tiara',
+    };
+
+    saveUnicornConfig(custom, storage);
+    expect(loadUnicornConfig(storage)).toEqual(custom);
+  });
+
+  it('recovers gracefully from corrupt JSON and invalid enum values', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(STORAGE_KEYS.unicorn, '{not valid json!!!');
+    expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
+
+    storage.setItem(
+      STORAGE_KEYS.unicorn,
+      JSON.stringify({
+        bodyColor: 'mint-dew',
+        maneColor: 'not-a-color',
+        maneStyle: 'curly',
+        hornStyle: 42,
+        wingStyle: 'dragon',
+        accessory: 'heart-cape',
+      }),
+    );
+
+    expect(loadUnicornConfig(storage)).toEqual({
+      bodyColor: 'mint-dew',
+      maneColor: DEFAULT_UNICORN_CONFIG.maneColor,
+      maneStyle: 'curly',
+      hornStyle: DEFAULT_UNICORN_CONFIG.hornStyle,
+      wingStyle: DEFAULT_UNICORN_CONFIG.wingStyle,
+      accessory: 'heart-cape',
+    });
+  });
+
+  it('handles non-object values in sanitizeUnicornConfig', () => {
+    expect(sanitizeUnicornConfig(null)).toEqual(DEFAULT_UNICORN_CONFIG);
+    expect(sanitizeUnicornConfig(['array'])).toEqual(DEFAULT_UNICORN_CONFIG);
+    expect(sanitizeUnicornConfig('string')).toEqual(DEFAULT_UNICORN_CONFIG);
+  });
+});
+
+describe('GameProgress persistence', () => {
+  it('returns default progress when storage is empty', () => {
+    const storage = new MemoryStorage();
+    expect(loadGameProgress(storage)).toEqual(createDefaultGameProgress());
+  });
+
+  it('saves and reloads game progress', () => {
+    const storage = new MemoryStorage();
+    const progress: GameProgress = {
+      completedCounts: {
+        'carrot-meadow': 2,
+        'rainbow-course': 1,
+        'starlight-hop': 0,
+      },
+      earnedStickers: ['carrot-meadow', 'rainbow-course'],
+      totalStars: 9,
+      hasCustomized: true,
+    };
+
+    saveGameProgress(progress, storage);
+    expect(loadGameProgress(storage)).toEqual(progress);
+  });
+
+  it('sanitizes negative numbers, NaN, duplicate/unknown stickers, and missing fields', () => {
+    const sanitized = sanitizeGameProgress({
+      completedCounts: {
+        'carrot-meadow': 2.9,
+        'rainbow-course': -5,
+        'starlight-hop': Number.NaN,
+      },
+      earnedStickers: ['starlight-hop', 'starlight-hop', 'bogus-id', 123],
+      totalStars: -10,
+      hasCustomized: 'yes',
+    });
+
+    expect(sanitized).toEqual({
+      completedCounts: {
+        'carrot-meadow': 2,
+        'rainbow-course': 0,
+        'starlight-hop': 0,
+      },
+      // carrot-meadow sticker is auto-restored because completedCounts > 0
+      earnedStickers: ['carrot-meadow', 'starlight-hop'],
+      totalStars: 0,
+      hasCustomized: false,
+    });
+  });
+
+  it('records challenge completions immutably and deduplicates stickers', () => {
+    const initial = createDefaultGameProgress();
+    const first = recordChallengeCompletion(initial, 'carrot-meadow', 3);
+    const second = recordChallengeCompletion(first, 'carrot-meadow', 2);
+    const third = recordChallengeCompletion(second, 'starlight-hop', 4);
+
+    expect(initial.totalStars).toBe(0);
+    expect(first.completedCounts['carrot-meadow']).toBe(1);
+    expect(first.earnedStickers).toEqual(['carrot-meadow']);
+    expect(second.completedCounts['carrot-meadow']).toBe(2);
+    expect(second.earnedStickers).toEqual(['carrot-meadow']);
+    expect(second.totalStars).toBe(5);
+    expect(third.earnedStickers).toEqual(['carrot-meadow', 'starlight-hop']);
+    expect(third.totalStars).toBe(9);
+  });
+});
+
+describe('AudioSettings persistence', () => {
+  it('returns default audio settings when storage is empty', () => {
+    const storage = new MemoryStorage();
+    expect(loadAudioSettings(storage)).toEqual(DEFAULT_AUDIO_SETTINGS);
+  });
+
+  it('saves and reloads audio settings', () => {
+    const storage = new MemoryStorage();
+    const custom: AudioSettings = {
+      sfxEnabled: true,
+      musicEnabled: false,
+      voiceEnabled: false,
+    };
+
+    saveAudioSettings(custom, storage);
+    expect(loadAudioSettings(storage)).toEqual(custom);
+  });
+
+  it('sanitizes partial or invalid audio settings', () => {
+    expect(
+      sanitizeAudioSettings({ sfxEnabled: false, musicEnabled: 'nope' }),
+    ).toEqual({
+      sfxEnabled: false,
+      musicEnabled: true,
+      voiceEnabled: true,
+    });
+  });
+});
+
+describe('Resilience & cleanup', () => {
+  it('never throws when storage throws SecurityError or QuotaExceededError', () => {
+    const broken = createThrowingStorage();
+
+    expect(() => loadUnicornConfig(broken)).not.toThrow();
+    expect(() => saveUnicornConfig(DEFAULT_UNICORN_CONFIG, broken)).not.toThrow();
+    expect(() => loadGameProgress(broken)).not.toThrow();
+    expect(() =>
+      saveGameProgress(createDefaultGameProgress(), broken),
+    ).not.toThrow();
+    expect(() => loadAudioSettings(broken)).not.toThrow();
+    expect(() => saveAudioSettings(DEFAULT_AUDIO_SETTINGS, broken)).not.toThrow();
+    expect(() => clearAllSavedData(broken)).not.toThrow();
+
+    expect(loadUnicornConfig(broken)).toEqual(DEFAULT_UNICORN_CONFIG);
+    expect(loadGameProgress(broken)).toEqual(createDefaultGameProgress());
+    expect(loadAudioSettings(broken)).toEqual(DEFAULT_AUDIO_SETTINGS);
+  });
+
+  it('clears all saved keys', () => {
+    const storage = new MemoryStorage();
+    saveUnicornConfig(
+      { ...DEFAULT_UNICORN_CONFIG, bodyColor: 'sky-blue' },
+      storage,
+    );
+    saveGameProgress(
+      { ...createDefaultGameProgress(), totalStars: 15, hasCustomized: true },
+      storage,
+    );
+    saveAudioSettings(
+      { sfxEnabled: false, musicEnabled: false, voiceEnabled: false },
+      storage,
+    );
+
+    clearAllSavedData(storage);
+
+    expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
+    expect(loadGameProgress(storage)).toEqual(createDefaultGameProgress());
+    expect(loadAudioSettings(storage)).toEqual(DEFAULT_AUDIO_SETTINGS);
+  });
+});

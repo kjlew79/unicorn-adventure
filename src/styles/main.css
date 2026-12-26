@@ -1,0 +1,1625 @@
+/* ==========================================================================
+   Unicorn Adventure — Touch-First Storybook Pastel UI
+   Designed for 5-year-olds on iPhone & iPad (Portrait & Landscape)
+   ========================================================================== */
+
+:root {
+  --font-display: 'Fredoka', ui-rounded, 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+
+  /* Safe-area insets for iPhone notch / Dynamic Island / home indicator */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Pastel storybook palette */
+  --ink-primary: #4b2e5e;
+  --ink-soft: #75548b;
+  --cream-surface: rgba(255, 253, 249, 0.94);
+  --cream-solid: #fffdf9;
+  --cream-soft: rgba(255, 248, 254, 0.88);
+  --pink-pop: #ff6eb4;
+  --pink-deep: #e24998;
+  --lilac-pop: #a978ff;
+  --lilac-deep: #7f4fe0;
+  --sky-pop: #6cc4ff;
+  --mint-pop: #5cd8a7;
+  --gold-pop: #ffd166;
+  --gold-deep: #f4a326;
+  --peach-pop: #ff9c6e;
+
+  /* Tactile shadows */
+  --shadow-soft: 0 8px 24px rgba(105, 62, 138, 0.14);
+  --shadow-card: 0 10px 26px rgba(105, 62, 138, 0.18);
+  --shadow-btn: 0 6px 0 rgba(122, 74, 158, 0.22), 0 10px 20px rgba(105, 62, 138, 0.16);
+  --shadow-btn-active: 0 2px 0 rgba(122, 74, 158, 0.22), 0 4px 10px rgba(105, 62, 138, 0.14);
+
+  /* Bouncy spring curve */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  background: linear-gradient(180deg, #ffe7f7 0%, #e7f4ff 52%, #e6ffef 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+button {
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button:focus-visible {
+  outline: 4px solid #ff8ad4;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Global Persistent Audio & Voice HUD Pill (Top-Right, Safe-Area Aware)
+   ========================================================================== */
+
+.global-audio-hud {
+  position: fixed;
+  top: calc(var(--safe-top) + 10px);
+  right: calc(var(--safe-right) + 12px);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px rgba(104, 62, 145, 0.16);
+}
+
+.audio-toggle-btn {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #f6eaff 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 0 rgba(164, 122, 214, 0.34), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  transition: transform 0.14s var(--ease-bounce), box-shadow 0.14s ease, opacity 0.18s ease, background 0.18s ease;
+}
+
+.audio-toggle-btn:active {
+  transform: scale(0.91) translateY(2px);
+  box-shadow: 0 1px 0 rgba(164, 122, 214, 0.34);
+}
+
+.audio-toggle-btn.is-muted {
+  background: linear-gradient(180deg, #f5f0f9 0%, #e4d9ee 100%);
+  opacity: 0.78;
+  box-shadow: 0 3px 0 rgba(138, 114, 158, 0.25);
+}
+
+/* ==========================================================================
+   Shared Glossy Tactile Button Helpers
+   ========================================================================== */
+
+.bubbly-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+  border: 3px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-btn), inset 0 3px 5px rgba(255, 255, 255, 0.65);
+  transition: transform 0.15s var(--ease-bounce), box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.bubbly-btn:active {
+  transform: scale(0.93) translateY(3px);
+  box-shadow: var(--shadow-btn-active);
+}
+
+.bubbly-btn--rainbow {
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(114, 34, 112, 0.35);
+  background: linear-gradient(135deg, #ff6eb4 0%, #ffb74d 38%, #5cd8a7 70%, #6cc4ff 100%);
+  background-size: 180% 180%;
+  animation: rainbowShift 6s ease infinite;
+  box-shadow: 0 6px 0 #c94c93, 0 12px 24px rgba(226, 73, 152, 0.34), inset 0 3px 6px rgba(255, 255, 255, 0.55);
+}
+
+.bubbly-btn--rainbow:active {
+  box-shadow: 0 2px 0 #c94c93, 0 5px 12px rgba(226, 73, 152, 0.28);
+}
+
+.bubbly-btn--cream {
+  color: var(--ink-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #fff1fb 100%);
+  box-shadow: 0 5px 0 rgba(188, 134, 214, 0.36), 0 8px 18px rgba(105, 62, 138, 0.16), inset 0 3px 5px #ffffff;
+}
+
+.bubbly-btn--cream:active {
+  box-shadow: 0 2px 0 rgba(188, 134, 214, 0.36), 0 4px 10px rgba(105, 62, 138, 0.12);
+}
+
+.bubbly-btn--magic {
+  color: #4b2e5e;
+  background: linear-gradient(180deg, #fff5b8 0%, #ffd56b 100%);
+  box-shadow: 0 6px 0 #dfa129, 0 10px 20px rgba(223, 161, 41, 0.28), inset 0 3px 6px rgba(255, 255, 255, 0.78);
+}
+
+.bubbly-btn--magic:active {
+  box-shadow: 0 2px 0 #dfa129, 0 4px 10px rgba(223, 161, 41, 0.22);
+}
+
+.bubbly-btn--sky {
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(42, 92, 156, 0.35);
+  background: linear-gradient(180deg, #74ccff 0%, #4ba3f5 100%);
+  box-shadow: 0 6px 0 #317cc7, 0 10px 20px rgba(49, 124, 199, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.55);
+}
+
+.bubbly-btn--sky:active {
+  box-shadow: 0 2px 0 #317cc7, 0 4px 10px rgba(49, 124, 199, 0.24);
+}
+
+/* ==========================================================================
+   Shared Mini-Game Screen & HUD Classes (used by all 3 challenge games)
+   ========================================================================== */
+
+.game-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  background: linear-gradient(180deg, #d7f1ff 0%, #fff0fb 100%);
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.game-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: calc(var(--safe-top) + 10px);
+  padding-left: calc(var(--safe-left) + 12px);
+  padding-right: calc(var(--safe-right) + 138px);
+  pointer-events: none;
+}
+
+.game-hud > * {
+  pointer-events: auto;
+}
+
+.hud-back-btn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #fff0fb 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(173, 121, 211, 0.35), 0 8px 18px rgba(104, 62, 145, 0.18);
+  transition: transform 0.14s var(--ease-bounce), box-shadow 0.14s ease;
+  flex-shrink: 0;
+}
+
+.hud-back-btn:active {
+  transform: scale(0.92) translateY(2px);
+  box-shadow: 0 2px 0 rgba(173, 121, 211, 0.35);
+}
+
+.hud-pill,
+.hud-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(173, 121, 211, 0.24), 0 8px 18px rgba(104, 62, 145, 0.14);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  pointer-events: none;
+}
+
+.hud-progress {
+  flex: 0 1 auto;
+  min-width: 112px;
+}
+
+.hud-progress-bar {
+  width: clamp(56px, 16vw, 130px);
+  height: 14px;
+  border-radius: 999px;
+  background: #f1e4fa;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  box-shadow: inset 0 2px 4px rgba(105, 62, 138, 0.15);
+}
+
+.hud-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff7eb9 0%, #ffd166 50%, #5cd8a7 100%);
+  transition: width 0.25s var(--ease-bounce);
+}
+
+/* ==========================================================================
+   Screen 1: Unicorn Customizer (Portrait = Top Stage + Bottom Tray,
+                                 Landscape = Left Stage + Right Tray)
+   ========================================================================== */
+
+.customizer-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, #cdeeff 0%, #fff0fa 60%, #e4f8e0 100%);
+}
+
+.customizer-stage {
+  position: relative;
+  flex: 1 1 46%;
+  min-height: 200px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.customizer-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.customizer-title-badge {
+  position: absolute;
+  top: calc(var(--safe-top) + 12px);
+  left: calc(var(--safe-left) + 12px);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.9);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 5px 16px rgba(105, 62, 138, 0.14);
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 700;
+  color: var(--ink-primary);
+  pointer-events: none;
+  max-width: calc(100% - 156px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.customizer-pet-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin: 0 auto;
+  z-index: 10;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.86);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(105, 62, 138, 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: gentleFloat 2.8s ease-in-out infinite;
+  transition: opacity 0.35s ease;
+}
+
+.customizer-pet-hint.is-hidden {
+  opacity: 0;
+}
+
+/* Customizer Tray */
+.customizer-tray {
+  position: relative;
+  z-index: 15;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+  background: linear-gradient(180deg, rgba(255, 253, 250, 0.97) 0%, rgba(255, 242, 252, 0.98) 100%);
+  border-top: 3px solid #ffffff;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 30px rgba(122, 74, 158, 0.14);
+  max-height: 56%;
+}
+
+/* Category Icon Bar (6 big round icon tabs) */
+.category-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.category-tab {
+  min-height: 54px;
+  padding: 5px 2px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: #f9f0ff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 0 rgba(182, 144, 219, 0.28);
+  transition: transform 0.15s var(--ease-bounce), background 0.18s ease, box-shadow 0.15s ease;
+}
+
+.category-tab:active {
+  transform: scale(0.92) translateY(2px);
+}
+
+.category-tab-icon {
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.category-tab-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.category-tab.is-active {
+  background: linear-gradient(180deg, #ff8ac9 0%, #ff5da8 100%);
+  border-color: #ffffff;
+  box-shadow: 0 5px 0 #cc3c84, 0 8px 16px rgba(255, 93, 168, 0.3);
+  transform: translateY(-2px);
+}
+
+.category-tab.is-active .category-tab-label {
+  color: #ffffff;
+}
+
+/* Options Grid (Swatches & Style Pills) */
+.options-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 6px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.options-grid--styles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.swatch-btn {
+  position: relative;
+  min-height: 62px;
+  padding: 6px 4px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 2.5px solid #f2e4fc;
+  box-shadow: 0 4px 0 rgba(173, 134, 206, 0.22);
+  transition: transform 0.15s var(--ease-bounce), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swatch-btn:active {
+  transform: scale(0.92);
+}
+
+.swatch-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(75, 46, 94, 0.18), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.swatch-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.05;
+  text-align: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swatch-btn.is-selected {
+  border-color: #ff5da8;
+  background: #fff5fb;
+  box-shadow: 0 0 0 3px rgba(255, 110, 180, 0.28), 0 5px 0 rgba(226, 73, 152, 0.34);
+  transform: translateY(-2px);
+}
+
+.swatch-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ff74b8 0%, #e24998 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(226, 73, 152, 0.35);
+}
+
+/* Style Pills (Mane Style, Horn, Wings, Accessories) */
+.style-pill-btn {
+  position: relative;
+  min-height: 62px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid #efe0fa;
+  box-shadow: 0 4px 0 rgba(173, 134, 206, 0.24);
+  transition: transform 0.15s var(--ease-bounce), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.style-pill-btn:active {
+  transform: scale(0.93);
+}
+
+.style-pill-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: #f8edff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(105, 62, 138, 0.12);
+}
+
+.style-pill-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-align: left;
+  line-height: 1.1;
+}
+
+.style-pill-btn.is-selected {
+  border-color: #ff5da8;
+  background: linear-gradient(180deg, #fff7fc 0%, #ffe8f6 100%);
+  box-shadow: 0 0 0 3px rgba(255, 110, 180, 0.25), 0 5px 0 rgba(226, 73, 152, 0.34);
+  transform: translateY(-2px);
+}
+
+/* Bottom Action Bar (Surprise Me + Let's Play!) */
+.customizer-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.surprise-btn {
+  min-width: 118px;
+  min-height: 58px;
+  padding: 10px 16px;
+  font-size: 17px;
+}
+
+.play-cta-btn {
+  min-height: 58px;
+  font-size: 21px;
+  padding: 10px 20px;
+}
+
+.btn-emoji {
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Screen 2: World Map Hub
+   ========================================================================== */
+
+.world-map-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #c6ecff 0%, #ffe8f7 56%, #d9f6cf 100%);
+}
+
+.world-map-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.world-map-overlay {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  padding-top: calc(var(--safe-top) + 10px);
+  padding-bottom: calc(var(--safe-bottom) + 12px);
+  padding-left: calc(var(--safe-left) + 12px);
+  padding-right: calc(var(--safe-right) + 12px);
+}
+
+.map-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 126px; /* Clears persistent top-right audio HUD */
+  flex-wrap: wrap;
+}
+
+.map-dressup-btn {
+  pointer-events: auto;
+  min-height: 54px;
+  padding: 8px 16px;
+  font-size: 17px;
+}
+
+.map-progress-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(173, 121, 211, 0.25), 0 8px 18px rgba(105, 62, 138, 0.14);
+}
+
+.map-stars-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #b76e00;
+}
+
+.map-sticker-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sticker-slot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  background: #f3e8fc;
+  border: 2px dashed #cdb4e8;
+  filter: grayscale(0.85) opacity(0.45);
+  transition: transform 0.25s var(--ease-bounce), filter 0.25s ease;
+}
+
+.sticker-slot.is-earned {
+  background: linear-gradient(180deg, #fff8cc 0%, #ffe078 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(244, 163, 38, 0.42);
+  filter: none;
+  animation: popIn 0.45s var(--ease-bounce);
+}
+
+/* Open Meadow Hero Area (transparent window for animated unicorn) */
+.map-hero-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.map-champion-banner {
+  pointer-events: auto;
+  margin-top: 8px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: clamp(15px, 3.6vw, 20px);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(114, 34, 112, 0.35);
+  background: linear-gradient(135deg, #ff6eb4 0%, #ffbe4f 35%, #5cd8a7 68%, #9b6dff 100%);
+  background-size: 200% 200%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(226, 73, 152, 0.34);
+  animation: rainbowShift 5s ease infinite, gentleFloat 2.6s ease-in-out infinite;
+}
+
+.map-champion-banner:active {
+  transform: scale(0.94);
+}
+
+/* Adventure Challenge Deck */
+.map-cards-deck {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.challenge-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--card-tint, #fff5fc) 100%);
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 7px 0 var(--card-shadow, rgba(168, 115, 211, 0.35)), 0 12px 26px rgba(84, 48, 118, 0.2);
+  transition: transform 0.16s var(--ease-bounce), box-shadow 0.16s ease;
+  overflow: hidden;
+  text-align: center;
+}
+
+.challenge-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(90deg, var(--card-theme, #7bd88f), var(--card-accent, #ff8c42));
+}
+
+.challenge-card:active {
+  transform: scale(0.94) translateY(4px);
+  box-shadow: 0 2px 0 var(--card-shadow, rgba(168, 115, 211, 0.35)), 0 6px 14px rgba(84, 48, 118, 0.18);
+}
+
+.challenge-card-emblem {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  line-height: 1;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, var(--card-theme, #7bd88f) 115%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(75, 46, 94, 0.16);
+  flex-shrink: 0;
+}
+
+.challenge-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.challenge-card-title {
+  font-size: clamp(16px, 2.3vw, 22px);
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.challenge-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--card-theme, #7bd88f) 0%, var(--card-accent, #ff8c42) 100%);
+  box-shadow: 0 3px 8px rgba(75, 46, 94, 0.16);
+  white-space: nowrap;
+}
+
+.challenge-card-check {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe566 0%, #ffb703 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(214, 137, 0, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #5b3100;
+}
+
+/* ==========================================================================
+   Celebration Modal Overlay
+   ========================================================================== */
+
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 14px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 14px);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 240, 252, 0.86) 0%, rgba(196, 166, 255, 0.82) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.25s ease-out;
+}
+
+.celebration-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.celebration-card {
+  position: relative;
+  z-index: 5;
+  width: min(560px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 20px 20px;
+  border-radius: 34px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 4px solid #ffffff;
+  box-shadow: 0 18px 46px rgba(92, 46, 138, 0.28);
+  animation: modalPop 0.4s var(--ease-bounce);
+}
+
+.celebration-unicorn-stage {
+  width: 100%;
+  height: clamp(150px, 28dvh, 235px);
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #dcf3ff 0%, #fff0fb 64%, #dff8d8 100%);
+  border: 3px solid #ffffff;
+  box-shadow: inset 0 4px 14px rgba(130, 88, 178, 0.12);
+  cursor: pointer;
+}
+
+.celebration-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: center;
+}
+
+.celebration-sticker-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.celebration-sticker {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe074 100%);
+  border: 4px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(244, 163, 38, 0.4);
+  animation: popIn 0.55s var(--ease-bounce);
+}
+
+.celebration-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.celebration-star {
+  font-size: clamp(36px, 8vw, 52px);
+  line-height: 1;
+  filter: drop-shadow(0 5px 8px rgba(236, 157, 16, 0.4));
+  animation: starBounce 0.65s var(--ease-bounce) both;
+}
+
+.celebration-star:nth-child(2) {
+  animation-delay: 0.14s;
+  transform: translateY(-6px);
+}
+
+.celebration-star:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.celebration-title {
+  margin: 0;
+  font-size: clamp(24px, 5.5vw, 34px);
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.12;
+}
+
+.celebration-actions {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.celebration-btn {
+  min-height: 60px;
+  font-size: clamp(17px, 3.8vw, 21px);
+  padding: 10px 14px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+/* 1) Narrow Portrait Phones (iPhone SE 375x667 -> iPhone Pro Max 430x932) */
+@media (max-width: 560px) and (orientation: portrait) {
+  .global-audio-hud {
+    top: calc(var(--safe-top) + 8px);
+    right: calc(var(--safe-right) + 8px);
+    gap: 6px;
+    padding: 4px;
+  }
+
+  .audio-toggle-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 22px;
+  }
+
+  .game-hud {
+    padding-right: calc(var(--safe-right) + 120px);
+  }
+
+  .map-top-bar {
+    padding-right: 112px;
+    gap: 8px;
+  }
+
+  .map-dressup-btn {
+    min-height: 50px;
+    padding: 6px 13px;
+    font-size: 15px;
+  }
+
+  .map-progress-pill {
+    min-height: 50px;
+    padding: 5px 11px;
+    gap: 7px;
+  }
+
+  .sticker-slot {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  /* On portrait phones, 3 stacked horizontal tactile cards give huge touch targets
+     and leave generous open meadow space for the unicorn hero! */
+  .map-cards-deck {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .challenge-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 10px 14px;
+    min-height: 70px;
+    border-radius: 22px;
+    gap: 12px;
+  }
+
+  .challenge-card::before {
+    width: 9px;
+    height: 100%;
+    right: auto;
+    bottom: 0;
+  }
+
+  .challenge-card-emblem {
+    width: 52px;
+    height: 52px;
+    font-size: 30px;
+    margin-left: 4px;
+  }
+
+  .challenge-card-info {
+    align-items: flex-start;
+    flex: 1 1 auto;
+  }
+
+  .challenge-card-title {
+    font-size: 18px;
+  }
+
+  .challenge-card-check {
+    position: static;
+    flex-shrink: 0;
+  }
+
+  .customizer-tray {
+    gap: 8px;
+    padding: 10px calc(var(--safe-right) + 10px) calc(var(--safe-bottom) + 10px) calc(var(--safe-left) + 10px);
+    max-height: 58%;
+  }
+
+  .category-tab {
+    min-height: 50px;
+    border-radius: 15px;
+  }
+
+  .category-tab-icon {
+    font-size: 21px;
+  }
+
+  .category-tab-label {
+    font-size: 10px;
+  }
+
+  .options-grid {
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    min-height: 56px;
+    border-radius: 16px;
+  }
+
+  .swatch-dot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .style-pill-btn {
+    min-height: 56px;
+    padding: 6px 10px;
+    border-radius: 16px;
+  }
+
+  .style-pill-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 20px;
+  }
+
+  .style-pill-label {
+    font-size: 14px;
+  }
+
+  .surprise-btn {
+    min-width: 104px;
+    min-height: 54px;
+    font-size: 15px;
+    padding: 8px 12px;
+  }
+
+  .play-cta-btn {
+    min-height: 54px;
+    font-size: 19px;
+  }
+}
+
+/* Very short portrait screens (e.g. iPhone SE 375x667) */
+@media (max-height: 700px) and (orientation: portrait) {
+  .customizer-stage {
+    flex: 1 1 40%;
+    min-height: 175px;
+  }
+
+  .customizer-tray {
+    max-height: 60%;
+    gap: 7px;
+  }
+
+  .swatch-btn {
+    min-height: 52px;
+    padding: 4px;
+  }
+
+  .swatch-dot {
+    width: 32px;
+    height: 32px;
+  }
+
+  .challenge-card {
+    min-height: 62px;
+    padding: 8px 12px;
+  }
+
+  .challenge-card-emblem {
+    width: 46px;
+    height: 46px;
+    font-size: 26px;
+  }
+}
+
+/* 2) Landscape Layout (iPhone Landscape 667x375+ & iPad Landscape 1024x768+) */
+@media (orientation: landscape) and (min-width: 560px) {
+  .customizer-screen {
+    flex-direction: row;
+  }
+
+  .customizer-stage {
+    flex: 1 1 52%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .customizer-title-badge {
+    max-width: calc(100% - 24px);
+  }
+
+  .customizer-tray {
+    flex: 0 0 clamp(305px, 46%, 470px);
+    height: 100%;
+    max-height: 100%;
+    border-top: none;
+    border-left: 3px solid #ffffff;
+    border-radius: 28px 0 0 28px;
+    box-shadow: -10px 0 30px rgba(122, 74, 158, 0.14);
+    padding-top: calc(var(--safe-top) + 74px); /* Clears persistent top-right audio HUD */
+    padding-right: calc(var(--safe-right) + 14px);
+    padding-bottom: calc(var(--safe-bottom) + 12px);
+    padding-left: 14px;
+  }
+}
+
+/* Compact Phone Landscape (height <= 460px, e.g. iPhone SE 667x375, iPhone 15 844x390) */
+@media (orientation: landscape) and (max-height: 480px) {
+  .global-audio-hud {
+    top: calc(var(--safe-top) + 6px);
+    right: calc(var(--safe-right) + 10px);
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .audio-toggle-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 22px;
+  }
+
+  .customizer-tray {
+    padding-top: calc(var(--safe-top) + 74px);
+    padding-bottom: calc(var(--safe-bottom) + 8px);
+    gap: 6px;
+  }
+
+  .category-tab {
+    min-height: 48px;
+    padding: 3px 2px;
+    border-radius: 14px;
+  }
+
+  .category-tab-icon {
+    font-size: 19px;
+  }
+
+  .category-tab-label {
+    display: none; /* Icon-only tabs keep swatches generous on 375px-tall landscape */
+  }
+
+  .options-grid {
+    gap: 6px;
+  }
+
+  .swatch-btn {
+    min-height: 50px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .swatch-dot {
+    width: 32px;
+    height: 32px;
+  }
+
+  .swatch-label {
+    display: none;
+  }
+
+  .style-pill-btn {
+    min-height: 48px;
+    padding: 5px 8px;
+    gap: 7px;
+    border-radius: 14px;
+  }
+
+  .style-pill-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    font-size: 18px;
+  }
+
+  .style-pill-label {
+    font-size: 13px;
+  }
+
+  .surprise-btn,
+  .play-cta-btn {
+    min-height: 48px;
+    padding: 6px 12px;
+    font-size: 16px;
+  }
+
+  /* Compact World Map Landscape */
+  .world-map-overlay {
+    padding-top: calc(var(--safe-top) + 6px);
+    padding-bottom: calc(var(--safe-bottom) + 8px);
+  }
+
+  .map-dressup-btn,
+  .map-progress-pill {
+    min-height: 48px;
+    padding: 4px 12px;
+    font-size: 15px;
+  }
+
+  .sticker-slot {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  .map-hero-stage {
+    min-height: 120px;
+  }
+
+  .map-champion-banner {
+    margin-top: 2px;
+    min-height: 48px;
+    padding: 6px 16px;
+    font-size: 14px;
+  }
+
+  .map-cards-deck {
+    gap: 10px;
+  }
+
+  .challenge-card {
+    padding: 10px 8px 8px;
+    gap: 4px;
+    border-radius: 20px;
+  }
+
+  .challenge-card-emblem {
+    width: 46px;
+    height: 46px;
+    font-size: 26px;
+  }
+
+  .challenge-card-title {
+    font-size: 15px;
+  }
+
+  .challenge-card-badge {
+    padding: 3px 9px;
+    font-size: 12px;
+  }
+
+  .challenge-card-check {
+    top: 10px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  /* Celebration Modal Landscape: side-by-side unicorn + rewards */
+  .celebration-card {
+    width: min(680px, 100%);
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 18px;
+    gap: 16px;
+    border-radius: 28px;
+  }
+
+  .celebration-unicorn-stage {
+    width: 44%;
+    height: clamp(180px, 66dvh, 260px);
+  }
+
+  .celebration-body {
+    flex: 1 1 56%;
+    gap: 6px;
+  }
+
+  .celebration-sticker {
+    width: 52px;
+    height: 52px;
+    font-size: 30px;
+  }
+
+  .celebration-star {
+    font-size: 34px;
+  }
+
+  .celebration-title {
+    font-size: 22px;
+  }
+
+  .celebration-btn {
+    min-height: 50px;
+    font-size: 16px;
+  }
+}
+
+/* 3) iPad & Large Screens (768px+ Portrait & Landscape) */
+@media (min-width: 768px) and (min-height: 600px) {
+  .global-audio-hud {
+    top: calc(var(--safe-top) + 14px);
+    right: calc(var(--safe-right) + 16px);
+    gap: 10px;
+    padding: 6px;
+  }
+
+  .audio-toggle-btn {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    min-height: 58px;
+    font-size: 28px;
+  }
+
+  .game-hud {
+    padding-top: calc(var(--safe-top) + 14px);
+    padding-left: calc(var(--safe-left) + 16px);
+    padding-right: calc(var(--safe-right) + 158px);
+  }
+
+  .hud-back-btn {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    min-height: 62px;
+    font-size: 28px;
+  }
+
+  .customizer-tray {
+    padding: 18px calc(var(--safe-right) + 20px) calc(var(--safe-bottom) + 18px) calc(var(--safe-left) + 20px);
+    gap: 14px;
+  }
+
+  .category-tab {
+    min-height: 68px;
+    border-radius: 22px;
+  }
+
+  .category-tab-icon {
+    font-size: 30px;
+  }
+
+  .category-tab-label {
+    font-size: 13px;
+  }
+
+  .swatch-btn {
+    min-height: 78px;
+    border-radius: 22px;
+  }
+
+  .swatch-dot {
+    width: 48px;
+    height: 48px;
+  }
+
+  .swatch-label {
+    font-size: 13px;
+  }
+
+  .style-pill-btn {
+    min-height: 74px;
+    padding: 10px 14px;
+    border-radius: 22px;
+  }
+
+  .style-pill-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    font-size: 28px;
+  }
+
+  .style-pill-label {
+    font-size: 17px;
+  }
+
+  .surprise-btn,
+  .play-cta-btn {
+    min-height: 66px;
+    font-size: 22px;
+  }
+
+  .map-top-bar {
+    padding-right: 150px;
+  }
+
+  .map-dressup-btn,
+  .map-progress-pill {
+    min-height: 62px;
+    padding: 8px 20px;
+    font-size: 20px;
+  }
+
+  .sticker-slot {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+
+  .map-cards-deck {
+    gap: 18px;
+  }
+
+  .challenge-card {
+    padding: 20px 16px 16px;
+    gap: 10px;
+    border-radius: 30px;
+  }
+
+  .challenge-card-emblem {
+    width: 86px;
+    height: 86px;
+    font-size: 48px;
+  }
+
+  .challenge-card-title {
+    font-size: 24px;
+  }
+
+  .challenge-card-badge {
+    padding: 6px 16px;
+    font-size: 16px;
+  }
+}
+
+/* iPad Landscape: clear top-right global audio HUD (y: 14..89) above right-side customizer tray */
+@media (min-width: 768px) and (min-height: 600px) and (orientation: landscape) {
+  .customizer-tray {
+    padding-top: calc(var(--safe-top) + 98px);
+    padding-left: 20px;
+  }
+}
+
+/* ==========================================================================
+   Keyframe Animations
+   ========================================================================== */
+
+@keyframes rainbowShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes starBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.22) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}

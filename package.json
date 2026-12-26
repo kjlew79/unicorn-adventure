@@ -1,0 +1,19 @@
+{
+  "name": "unicorn-adventure",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A bright storybook touch-first unicorn adventure game built with TypeScript for iPhone, iPad, and web.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}
