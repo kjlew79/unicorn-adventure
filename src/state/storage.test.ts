@@ -121,9 +121,10 @@ describe('GameProgress persistence', () => {
         'carrot-meadow': 2,
         'rainbow-course': 1,
         'starlight-hop': 0,
+        'sky-hoops': 1,
       },
-      earnedStickers: ['carrot-meadow', 'rainbow-course'],
-      totalStars: 9,
+      earnedStickers: ['carrot-meadow', 'rainbow-course', 'sky-hoops'],
+      totalStars: 12,
       hasCustomized: true,
     };
 
@@ -137,6 +138,7 @@ describe('GameProgress persistence', () => {
         'carrot-meadow': 2.9,
         'rainbow-course': -5,
         'starlight-hop': Number.NaN,
+        'sky-hoops': -1,
       },
       earnedStickers: ['starlight-hop', 'starlight-hop', 'bogus-id', 123],
       totalStars: -10,
@@ -148,6 +150,7 @@ describe('GameProgress persistence', () => {
         'carrot-meadow': 2,
         'rainbow-course': 0,
         'starlight-hop': 0,
+        'sky-hoops': 0,
       },
       // carrot-meadow sticker is auto-restored because completedCounts > 0
       earnedStickers: ['carrot-meadow', 'starlight-hop'],
@@ -156,13 +159,57 @@ describe('GameProgress persistence', () => {
     });
   });
 
-  it('records challenge completions immutably and deduplicates stickers', () => {
+  it('migrates legacy 3-challenge localStorage blobs with backward compatibility', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      STORAGE_KEYS.progress,
+      JSON.stringify({
+        completedCounts: {
+          'carrot-meadow': 3,
+          'rainbow-course': 1,
+          'starlight-hop': 2,
+        },
+        earnedStickers: ['carrot-meadow', 'rainbow-course', 'starlight-hop'],
+        totalStars: 18,
+        hasCustomized: true,
+      }),
+    );
+
+    const loaded = loadGameProgress(storage);
+    expect(loaded).toEqual({
+      completedCounts: {
+        'carrot-meadow': 3,
+        'rainbow-course': 1,
+        'starlight-hop': 2,
+        'sky-hoops': 0,
+      },
+      earnedStickers: ['carrot-meadow', 'rainbow-course', 'starlight-hop'],
+      totalStars: 18,
+      hasCustomized: true,
+    });
+
+    // Completing sky-hoops after migration grants the 4th sticker cleanly
+    const afterSkyHoops = recordChallengeCompletion(loaded, 'sky-hoops', 3);
+    expect(afterSkyHoops.completedCounts['sky-hoops']).toBe(1);
+    expect(afterSkyHoops.earnedStickers).toEqual([
+      'carrot-meadow',
+      'rainbow-course',
+      'starlight-hop',
+      'sky-hoops',
+    ]);
+    expect(afterSkyHoops.totalStars).toBe(21);
+  });
+
+  it('records challenge completions immutably including sky-hoops and deduplicates stickers', () => {
     const initial = createDefaultGameProgress();
     const first = recordChallengeCompletion(initial, 'carrot-meadow', 3);
     const second = recordChallengeCompletion(first, 'carrot-meadow', 2);
     const third = recordChallengeCompletion(second, 'starlight-hop', 4);
+    const fourth = recordChallengeCompletion(third, 'sky-hoops', 3);
+    const fifth = recordChallengeCompletion(fourth, 'sky-hoops', 3);
 
     expect(initial.totalStars).toBe(0);
+    expect(initial.completedCounts['sky-hoops']).toBe(0);
     expect(first.completedCounts['carrot-meadow']).toBe(1);
     expect(first.earnedStickers).toEqual(['carrot-meadow']);
     expect(second.completedCounts['carrot-meadow']).toBe(2);
@@ -170,6 +217,36 @@ describe('GameProgress persistence', () => {
     expect(second.totalStars).toBe(5);
     expect(third.earnedStickers).toEqual(['carrot-meadow', 'starlight-hop']);
     expect(third.totalStars).toBe(9);
+    expect(fourth.completedCounts['sky-hoops']).toBe(1);
+    expect(fourth.earnedStickers).toEqual([
+      'carrot-meadow',
+      'starlight-hop',
+      'sky-hoops',
+    ]);
+    expect(fourth.totalStars).toBe(12);
+    expect(fifth.completedCounts['sky-hoops']).toBe(2);
+    expect(fifth.earnedStickers).toEqual([
+      'carrot-meadow',
+      'starlight-hop',
+      'sky-hoops',
+    ]);
+    expect(fifth.totalStars).toBe(15);
+  });
+
+  it('auto-restores sky-hoops sticker when completedCounts has sky-hoops > 0', () => {
+    const sanitized = sanitizeGameProgress({
+      completedCounts: {
+        'carrot-meadow': 0,
+        'rainbow-course': 0,
+        'starlight-hop': 0,
+        'sky-hoops': 1,
+      },
+      earnedStickers: [],
+      totalStars: 3,
+      hasCustomized: true,
+    });
+
+    expect(sanitized.earnedStickers).toEqual(['sky-hoops']);
   });
 });
 

@@ -314,12 +314,17 @@ export function createRandomUnicornConfig(
 // Challenges, Navigation, Progress & Audio Settings
 // ============================================================================
 
-export type ChallengeId = 'carrot-meadow' | 'rainbow-course' | 'starlight-hop';
+export type ChallengeId =
+  | 'carrot-meadow'
+  | 'rainbow-course'
+  | 'starlight-hop'
+  | 'sky-hoops';
 
 export const CHALLENGE_IDS: readonly ChallengeId[] = [
   'carrot-meadow',
   'rainbow-course',
   'starlight-hop',
+  'sky-hoops',
 ] as const;
 
 export type ScreenId = 'customizer' | 'map' | ChallengeId;
@@ -366,6 +371,16 @@ export const CHALLENGES: readonly ChallengeMeta[] = [
     accentColor: '#FFD166',
     targetCount: 10,
   },
+  {
+    id: 'sky-hoops',
+    title: 'Sky Hoops',
+    shortVoiceIntro: 'Drag your unicorn to fly through the hoops and reach the rainbow!',
+    stickerEmoji: '🦋',
+    badgeName: 'Sky Flyer',
+    themeColor: '#FF85C0',
+    accentColor: '#FFB36B',
+    targetCount: 10,
+  },
 ] as const;
 
 export function getChallengeMeta(id: ChallengeId): ChallengeMeta {
@@ -385,6 +400,7 @@ export function createDefaultGameProgress(): GameProgress {
       'carrot-meadow': 0,
       'rainbow-course': 0,
       'starlight-hop': 0,
+      'sky-hoops': 0,
     },
     earnedStickers: [],
     totalStars: 0,

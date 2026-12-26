@@ -39,6 +39,10 @@ const CARD_PALETTES: Record<ChallengeMeta['id'], CardPalette> = {
     tint: '#f6f0ff',
     shadow: 'rgba(155, 118, 232, 0.42)',
   },
+  'sky-hoops': {
+    tint: '#fff1f7',
+    shadow: 'rgba(232, 114, 174, 0.42)',
+  },
 };
 
 export function createWorldMapScreen(ctx: AppContext): ScreenController {
@@ -313,7 +317,7 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
       const overlay = document.createElement('div');
       overlay.className = 'world-map-overlay';
 
-      // Top HUD bar: Dress Up button + Star & 3-Sticker Progress pill
+      // Top HUD bar: Dress Up button + Star & 4-Sticker Progress pill
       const topBar = document.createElement('header');
       topBar.className = 'map-top-bar';
 
@@ -375,7 +379,7 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
         heroStage.append(champBanner);
       }
 
-      // Bottom Adventure Cards (ALL 3 unlocked in Free-Play Hub!)
+      // Bottom Adventure Cards (ALL 4 unlocked in Free-Play Hub!)
       const cardsDeck = document.createElement('nav');
       cardsDeck.className = 'map-cards-deck';
       cardsDeck.setAttribute('aria-label', 'Choose a unicorn adventure');

@@ -26,6 +26,7 @@ import { createCelebrationModal } from './screens/celebrationModal';
 import { createCarrotMeadowGame } from './games/carrotMeadow';
 import { createRainbowCourseGame } from './games/rainbowCourse';
 import { createStarlightHopGame } from './games/starlightHop';
+import { createSkyHoopsGame } from './games/skyHoops';
 
 function bootstrap(): void {
   const appRoot = document.getElementById('app');
@@ -125,6 +126,8 @@ function bootstrap(): void {
         return createRainbowCourseGame(appContext);
       case 'starlight-hop':
         return createStarlightHopGame(appContext);
+      case 'sky-hoops':
+        return createSkyHoopsGame(appContext);
     }
   }
 

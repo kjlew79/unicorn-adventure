@@ -7,11 +7,12 @@ A bright, storybook touch-first unicorn customization and adventure game designe
 ## ✨ Features
 
 - **Unicorn Dress-Up Studio:** Customize your unicorn's coat color, mane & tail color (including Rainbow Magic!), mane style, magical horn, animated wings, and accessories—saved automatically in `localStorage`.
-- **Interactive Storybook World Map:** Choose any adventure in any order, earn glowing stars, and collect all 3 magical challenge stickers to become a Rainbow Champion.
-- **3 Touch-First Mini-Games:**
+- **Interactive Storybook World Map:** Choose any adventure in any order, earn glowing stars, and collect all 4 magical challenge stickers to become a Rainbow Champion.
+- **4 Touch-First Mini-Games:**
   - 🥕 **Carrot Meadow:** Tap yummy carrots and rustle magic bushes to help your unicorn munch them all.
   - 🌈 **Rainbow Course:** Tap to leap over playful puddles and collect sparkling rainbow stars along a sunny trail.
   - ⭐ **Starlight Hop:** Glide and bounce across fluffy moonlit clouds to gather glowing stars.
+  - 🦋 **Sky Hoops:** Drag your unicorn to fly through 10 glowing sky hoops and soar through the giant rainbow finale!
 - **Kid-Friendly Audio & Voice:** Synthesized Web Audio sound effects, gentle music-box melodies, and encouraging Web Speech voice lines with quick mute toggles.
 
 ## 🛠️ Local Development
