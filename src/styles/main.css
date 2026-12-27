@@ -770,14 +770,14 @@ button:focus-visible {
   transform: scale(0.94);
 }
 
-/* Adventure Challenge Deck (4 cards: 4-col landscape, 2x2 portrait) */
+/* Adventure Challenge Deck (5 cards: 5-col landscape, 2+2+1 phone portrait, 3+2 iPad portrait) */
 .map-cards-deck {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 0 auto;
   flex-shrink: 0;
 }
@@ -789,7 +789,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 12px 12px;
+  padding: 14px 10px 12px;
   border-radius: 26px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--card-tint, #fff5fc) 100%);
   border: 3.5px solid #ffffff;
@@ -815,13 +815,13 @@ button:focus-visible {
 }
 
 .challenge-card-emblem {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 36px;
   line-height: 1;
   background: radial-gradient(circle at 30% 25%, #ffffff 0%, var(--card-theme, #7bd88f) 115%);
   border: 3px solid #ffffff;
@@ -838,7 +838,7 @@ button:focus-visible {
 }
 
 .challenge-card-title {
-  font-size: clamp(16px, 2.3vw, 22px);
+  font-size: clamp(14px, 1.85vw, 20px);
   font-weight: 700;
   color: var(--ink-primary);
   line-height: 1.1;
@@ -1014,11 +1014,24 @@ button:focus-visible {
    Responsive Breakpoints
    ========================================================================== */
 
-/* Portrait Orientation: 2x2 adventure card grid on phones & tablets */
+/* Portrait Orientation: 2+2+1 adventure card grid on phones & compact portrait screens */
 @media (orientation: portrait) {
   .map-cards-deck {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 740px;
+  }
+
+  .challenge-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .challenge-card:last-child:nth-child(odd) .challenge-card-info {
+    align-items: flex-start;
   }
 }
 
@@ -1044,7 +1057,7 @@ button:focus-visible {
   }
 
   .map-top-bar {
-    padding-right: 118px;
+    padding-right: 120px;
     gap: 8px;
   }
 
@@ -1055,37 +1068,44 @@ button:focus-visible {
   }
 
   .map-progress-pill {
-    min-height: 50px;
-    padding: 5px 10px;
+    min-height: 48px;
+    padding: 4px 10px;
     gap: 6px;
+    white-space: nowrap;
   }
 
   .map-stars-count {
-    font-size: 16px;
+    font-size: 15.5px;
   }
 
   .map-sticker-slots {
-    gap: 4px;
+    gap: 3px;
   }
 
   .sticker-slot {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
+    width: 26px;
+    height: 26px;
+    font-size: 14.5px;
   }
 
-  /* On portrait phones, a neat 2x2 tactile card grid keeps all 4 adventures easy
+  /* On portrait phones, a neat 2+2+1 tactile card grid keeps all 5 adventures easy
      to tap (>= 48px) while preserving generous open meadow space for the unicorn! */
   .map-cards-deck {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 9px;
   }
 
   .challenge-card {
-    padding: 16px 8px 11px;
-    min-height: 116px;
+    padding: 15px 8px 10px;
+    min-height: 104px;
     border-radius: 22px;
-    gap: 6px;
+    gap: 5px;
+  }
+
+  .challenge-card:last-child:nth-child(odd) {
+    min-height: 76px;
+    padding: 14px 16px 10px;
+    gap: 12px;
   }
 
   .challenge-card::before {
@@ -1093,9 +1113,9 @@ button:focus-visible {
   }
 
   .challenge-card-emblem {
-    width: 48px;
-    height: 48px;
-    font-size: 28px;
+    width: 46px;
+    height: 46px;
+    font-size: 27px;
   }
 
   .challenge-card-info {
@@ -1217,19 +1237,25 @@ button:focus-visible {
   }
 
   .map-cards-deck {
-    gap: 8px;
+    gap: 7px;
   }
 
   .challenge-card {
-    min-height: 98px;
-    padding: 13px 6px 8px;
+    min-height: 88px;
+    padding: 12px 6px 8px;
     gap: 4px;
   }
 
+  .challenge-card:last-child:nth-child(odd) {
+    min-height: 66px;
+    padding: 12px 14px 8px;
+    gap: 10px;
+  }
+
   .challenge-card-emblem {
-    width: 40px;
-    height: 40px;
-    font-size: 23px;
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
   }
 
   .challenge-card-title {
@@ -1382,7 +1408,7 @@ button:focus-visible {
     font-size: 16px;
   }
 
-  /* Compact World Map Landscape (4-col row for all 4 adventures) */
+  /* Compact World Map Landscape (5-col row for all 5 adventures) */
   .world-map-overlay {
     padding-top: calc(var(--safe-top) + 6px);
     padding-bottom: calc(var(--safe-bottom) + 8px);
@@ -1399,6 +1425,7 @@ button:focus-visible {
     min-height: 48px;
     padding: 4px 12px;
     font-size: 15px;
+    white-space: nowrap;
   }
 
   .map-stars-count {
@@ -1420,48 +1447,50 @@ button:focus-visible {
   }
 
   .map-champion-banner {
-    margin-top: 10px;
+    margin-top: 12px;
     min-height: 48px;
     padding: 6px 16px;
     font-size: 14px;
   }
 
   .map-cards-deck {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .challenge-card {
-    padding: 12px 8px 8px;
-    gap: 4px;
-    border-radius: 20px;
+    padding: 11px 6px 7px;
+    gap: 3px;
+    border-radius: 18px;
+    min-height: 98px;
   }
 
   .challenge-card::before {
-    height: 7px;
+    height: 6px;
   }
 
   .challenge-card-emblem {
-    width: 44px;
-    height: 44px;
-    font-size: 25px;
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
   }
 
   .challenge-card-title {
-    font-size: 15px;
+    font-size: clamp(12px, 1.6vw, 14px);
+    line-height: 1.08;
   }
 
   .challenge-card-badge {
-    padding: 3px 9px;
-    font-size: 12px;
+    padding: 2.5px 8px;
+    font-size: 11.5px;
   }
 
   .challenge-card-check {
-    top: 10px;
-    right: 6px;
-    width: 24px;
-    height: 24px;
-    font-size: 13px;
+    top: 9px;
+    right: 5px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
   }
 
   /* Celebration Modal Landscape: side-by-side unicorn + rewards */
@@ -1679,46 +1708,86 @@ button:focus-visible {
   }
 
   .map-cards-deck {
+    gap: 14px;
+  }
+
+  .challenge-card {
+    padding: 18px 10px 14px;
+    gap: 9px;
+    border-radius: 28px;
+  }
+
+  .challenge-card-emblem {
+    width: 74px;
+    height: 74px;
+    font-size: 42px;
+  }
+
+  .challenge-card-title {
+    font-size: clamp(16.5px, 1.8vw, 20px);
+  }
+
+  .challenge-card-badge {
+    padding: 5px 14px;
+    font-size: 15px;
+  }
+}
+
+/* iPad Portrait: spacious 3+2 centered adventure card layout */
+@media (min-width: 768px) and (min-height: 600px) and (orientation: portrait) {
+  .map-cards-deck {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 768px;
     gap: 16px;
   }
 
   .challenge-card {
-    padding: 20px 14px 16px;
+    flex: 0 0 calc((100% - 32px) / 3);
+    padding: 20px 12px 16px;
     gap: 10px;
     border-radius: 30px;
   }
 
+  .challenge-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    padding: 20px 12px 16px;
+    gap: 10px;
+  }
+
+  .challenge-card:last-child:nth-child(odd) .challenge-card-info {
+    align-items: center;
+  }
+
   .challenge-card-emblem {
-    width: 82px;
-    height: 82px;
-    font-size: 46px;
+    width: 78px;
+    height: 78px;
+    font-size: 44px;
   }
 
   .challenge-card-title {
-    font-size: clamp(19px, 2.2vw, 22px);
+    font-size: 21px;
   }
 
   .challenge-card-badge {
-    padding: 6px 16px;
-    font-size: 16px;
+    padding: 6px 15px;
+    font-size: 15.5px;
   }
 }
 
-/* iPad Portrait: spacious 2x2 adventure card grid */
-@media (min-width: 768px) and (min-height: 600px) and (orientation: portrait) {
-  .map-cards-deck {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 740px;
-    gap: 18px;
-  }
-
-  .challenge-card-title {
-    font-size: 24px;
-  }
-}
-
-/* iPad Landscape: clear top-right global audio HUD (y: 14..89) above right-side customizer tray */
+/* iPad Landscape: spacious 5-column row + clear top-right global audio HUD (y: 14..89) above right-side customizer tray */
 @media (min-width: 768px) and (min-height: 600px) and (orientation: landscape) {
+  .map-cards-deck {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 1120px;
+    gap: 14px;
+  }
+
   .customizer-tray {
     padding-top: calc(var(--safe-top) + 98px);
     padding-left: 20px;

@@ -43,6 +43,10 @@ const CARD_PALETTES: Record<ChallengeMeta['id'], CardPalette> = {
     tint: '#fff1f7',
     shadow: 'rgba(232, 114, 174, 0.42)',
   },
+  'rainbow-ballet': {
+    tint: '#fbf0fc',
+    shadow: 'rgba(212, 126, 184, 0.42)',
+  },
 };
 
 export function createWorldMapScreen(ctx: AppContext): ScreenController {

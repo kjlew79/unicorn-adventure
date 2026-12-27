@@ -166,9 +166,15 @@ describe('GameProgress persistence', () => {
         'rainbow-course': 1,
         'starlight-hop': 0,
         'sky-hoops': 1,
+        'rainbow-ballet': 1,
       },
-      earnedStickers: ['carrot-meadow', 'rainbow-course', 'sky-hoops'],
-      totalStars: 12,
+      earnedStickers: [
+        'carrot-meadow',
+        'rainbow-course',
+        'sky-hoops',
+        'rainbow-ballet',
+      ],
+      totalStars: 15,
       hasCustomized: true,
     };
 
@@ -183,6 +189,7 @@ describe('GameProgress persistence', () => {
         'rainbow-course': -5,
         'starlight-hop': Number.NaN,
         'sky-hoops': -1,
+        'rainbow-ballet': -3,
       },
       earnedStickers: ['starlight-hop', 'starlight-hop', 'bogus-id', 123],
       totalStars: -10,
@@ -195,6 +202,7 @@ describe('GameProgress persistence', () => {
         'rainbow-course': 0,
         'starlight-hop': 0,
         'sky-hoops': 0,
+        'rainbow-ballet': 0,
       },
       // carrot-meadow sticker is auto-restored because completedCounts > 0
       earnedStickers: ['carrot-meadow', 'starlight-hop'],
@@ -226,6 +234,7 @@ describe('GameProgress persistence', () => {
         'rainbow-course': 1,
         'starlight-hop': 2,
         'sky-hoops': 0,
+        'rainbow-ballet': 0,
       },
       earnedStickers: ['carrot-meadow', 'rainbow-course', 'starlight-hop'],
       totalStars: 18,
@@ -244,16 +253,73 @@ describe('GameProgress persistence', () => {
     expect(afterSkyHoops.totalStars).toBe(21);
   });
 
-  it('records challenge completions immutably including sky-hoops and deduplicates stickers', () => {
+  it('migrates legacy 4-challenge localStorage blobs cleanly to 5 challenges', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      STORAGE_KEYS.progress,
+      JSON.stringify({
+        completedCounts: {
+          'carrot-meadow': 2,
+          'rainbow-course': 1,
+          'starlight-hop': 1,
+          'sky-hoops': 3,
+        },
+        earnedStickers: [
+          'carrot-meadow',
+          'rainbow-course',
+          'starlight-hop',
+          'sky-hoops',
+        ],
+        totalStars: 21,
+        hasCustomized: true,
+      }),
+    );
+
+    const loaded = loadGameProgress(storage);
+    expect(loaded).toEqual({
+      completedCounts: {
+        'carrot-meadow': 2,
+        'rainbow-course': 1,
+        'starlight-hop': 1,
+        'sky-hoops': 3,
+        'rainbow-ballet': 0,
+      },
+      earnedStickers: [
+        'carrot-meadow',
+        'rainbow-course',
+        'starlight-hop',
+        'sky-hoops',
+      ],
+      totalStars: 21,
+      hasCustomized: true,
+    });
+
+    // Completing rainbow-ballet after migration grants the 5th sticker cleanly
+    const afterBallet = recordChallengeCompletion(loaded, 'rainbow-ballet', 3);
+    expect(afterBallet.completedCounts['rainbow-ballet']).toBe(1);
+    expect(afterBallet.earnedStickers).toEqual([
+      'carrot-meadow',
+      'rainbow-course',
+      'starlight-hop',
+      'sky-hoops',
+      'rainbow-ballet',
+    ]);
+    expect(afterBallet.totalStars).toBe(24);
+  });
+
+  it('records challenge completions immutably including sky-hoops and rainbow-ballet and deduplicates stickers', () => {
     const initial = createDefaultGameProgress();
     const first = recordChallengeCompletion(initial, 'carrot-meadow', 3);
     const second = recordChallengeCompletion(first, 'carrot-meadow', 2);
     const third = recordChallengeCompletion(second, 'starlight-hop', 4);
     const fourth = recordChallengeCompletion(third, 'sky-hoops', 3);
     const fifth = recordChallengeCompletion(fourth, 'sky-hoops', 3);
+    const sixth = recordChallengeCompletion(fifth, 'rainbow-ballet', 3);
+    const seventh = recordChallengeCompletion(sixth, 'rainbow-ballet', 3);
 
     expect(initial.totalStars).toBe(0);
     expect(initial.completedCounts['sky-hoops']).toBe(0);
+    expect(initial.completedCounts['rainbow-ballet']).toBe(0);
     expect(first.completedCounts['carrot-meadow']).toBe(1);
     expect(first.earnedStickers).toEqual(['carrot-meadow']);
     expect(second.completedCounts['carrot-meadow']).toBe(2);
@@ -275,6 +341,22 @@ describe('GameProgress persistence', () => {
       'sky-hoops',
     ]);
     expect(fifth.totalStars).toBe(15);
+    expect(sixth.completedCounts['rainbow-ballet']).toBe(1);
+    expect(sixth.earnedStickers).toEqual([
+      'carrot-meadow',
+      'starlight-hop',
+      'sky-hoops',
+      'rainbow-ballet',
+    ]);
+    expect(sixth.totalStars).toBe(18);
+    expect(seventh.completedCounts['rainbow-ballet']).toBe(2);
+    expect(seventh.earnedStickers).toEqual([
+      'carrot-meadow',
+      'starlight-hop',
+      'sky-hoops',
+      'rainbow-ballet',
+    ]);
+    expect(seventh.totalStars).toBe(21);
   });
 
   it('auto-restores sky-hoops sticker when completedCounts has sky-hoops > 0', () => {
@@ -291,6 +373,23 @@ describe('GameProgress persistence', () => {
     });
 
     expect(sanitized.earnedStickers).toEqual(['sky-hoops']);
+  });
+
+  it('auto-restores rainbow-ballet sticker when completedCounts has rainbow-ballet > 0', () => {
+    const sanitized = sanitizeGameProgress({
+      completedCounts: {
+        'carrot-meadow': 0,
+        'rainbow-course': 0,
+        'starlight-hop': 0,
+        'sky-hoops': 0,
+        'rainbow-ballet': 1,
+      },
+      earnedStickers: [],
+      totalStars: 3,
+      hasCustomized: true,
+    });
+
+    expect(sanitized.earnedStickers).toEqual(['rainbow-ballet']);
   });
 });
 

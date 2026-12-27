@@ -375,13 +375,15 @@ export type ChallengeId =
   | 'carrot-meadow'
   | 'rainbow-course'
   | 'starlight-hop'
-  | 'sky-hoops';
+  | 'sky-hoops'
+  | 'rainbow-ballet';
 
 export const CHALLENGE_IDS: readonly ChallengeId[] = [
   'carrot-meadow',
   'rainbow-course',
   'starlight-hop',
   'sky-hoops',
+  'rainbow-ballet',
 ] as const;
 
 export type ScreenId = 'customizer' | 'map' | ChallengeId;
@@ -438,6 +440,16 @@ export const CHALLENGES: readonly ChallengeMeta[] = [
     accentColor: '#FFB36B',
     targetCount: 10,
   },
+  {
+    id: 'rainbow-ballet',
+    title: 'Rainbow Ballet',
+    shortVoiceIntro: 'Tap the glowing ballet buttons on the beat to build a rainbow!',
+    stickerEmoji: '🩰',
+    badgeName: 'Ballet Star',
+    themeColor: '#F48FB1',
+    accentColor: '#CE93D8',
+    targetCount: 12,
+  },
 ] as const;
 
 export function getChallengeMeta(id: ChallengeId): ChallengeMeta {
@@ -458,6 +470,7 @@ export function createDefaultGameProgress(): GameProgress {
       'rainbow-course': 0,
       'starlight-hop': 0,
       'sky-hoops': 0,
+      'rainbow-ballet': 0,
     },
     earnedStickers: [],
     totalStars: 0,
