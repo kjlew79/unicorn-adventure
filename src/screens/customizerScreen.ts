@@ -1,6 +1,7 @@
 import {
   ACCESSORIES,
   BODY_COLORS,
+  HAT_STYLES,
   HORN_STYLES,
   MANE_COLORS,
   MANE_STYLES,
@@ -36,6 +37,7 @@ const CATEGORY_TABS: readonly CategoryTabDef[] = [
   { key: 'maneStyle', icon: '✨', label: 'Style' },
   { key: 'hornStyle', icon: '🦄', label: 'Horn' },
   { key: 'wingStyle', icon: '🦋', label: 'Wings' },
+  { key: 'hat', icon: '👒', label: 'Hats' },
   { key: 'accessory', icon: '👑', label: 'Extras' },
 ] as const;
 
@@ -70,7 +72,8 @@ function configsEqual(a: UnicornConfig, b: UnicornConfig): boolean {
     a.maneStyle === b.maneStyle &&
     a.hornStyle === b.hornStyle &&
     a.wingStyle === b.wingStyle &&
-    a.accessory === b.accessory
+    a.accessory === b.accessory &&
+    a.hat === b.hat
   );
 }
 
@@ -422,6 +425,11 @@ export function createCustomizerScreen(ctx: AppContext): ScreenController {
       case 'wingStyle':
         renderStylePills(WING_STYLES, config.wingStyle, (wingStyle) => {
           applyConfigChange({ ...ctx.getUnicorn(), wingStyle });
+        });
+        break;
+      case 'hat':
+        renderStylePills(HAT_STYLES, config.hat, (hat) => {
+          applyConfigChange({ ...ctx.getUnicorn(), hat });
         });
         break;
       case 'accessory':

@@ -43,6 +43,15 @@ export type AccessoryStyle =
   | 'bow'
   | 'heart-cape';
 
+export type HatStyle =
+  | 'none'
+  | 'wizard'
+  | 'party'
+  | 'sun-hat'
+  | 'cowboy'
+  | 'beret'
+  | 'beanie';
+
 export interface UnicornConfig {
   bodyColor: BodyColorId;
   maneColor: ManeColorId;
@@ -50,6 +59,7 @@ export interface UnicornConfig {
   hornStyle: HornStyle;
   wingStyle: WingStyle;
   accessory: AccessoryStyle;
+  hat: HatStyle;
 }
 
 export interface ColorOption<TId extends string = string> {
@@ -275,6 +285,51 @@ export const ACCESSORIES: readonly StyleOption<AccessoryStyle>[] = [
   { id: 'heart-cape', label: 'Heart Cape', emoji: '💖' },
 ] as const;
 
+export const HAT_STYLES: readonly StyleOption<HatStyle>[] = [
+  {
+    id: 'none',
+    label: 'No Hat',
+    emoji: '🚫',
+    swatch: 'linear-gradient(135deg, #FBF6FF 0%, #EADCF6 100%)',
+  },
+  {
+    id: 'wizard',
+    label: 'Magic Hat',
+    emoji: '🧙',
+    swatch: 'linear-gradient(135deg, #C79BFF 0%, #7C4CE0 100%)',
+  },
+  {
+    id: 'party',
+    label: 'Party Hat',
+    emoji: '🥳',
+    swatch: 'linear-gradient(135deg, #FF99C8 0%, #FFE066 52%, #74D4FF 100%)',
+  },
+  {
+    id: 'sun-hat',
+    label: 'Sun Hat',
+    emoji: '👒',
+    swatch: 'linear-gradient(135deg, #FFF5CC 0%, #F4CE84 100%)',
+  },
+  {
+    id: 'cowboy',
+    label: 'Cowboy',
+    emoji: '🤠',
+    swatch: 'linear-gradient(135deg, #FFCCA3 0%, #D98952 100%)',
+  },
+  {
+    id: 'beret',
+    label: 'Berry Beret',
+    emoji: '🍓',
+    swatch: 'linear-gradient(135deg, #FFA3C8 0%, #E84E8A 100%)',
+  },
+  {
+    id: 'beanie',
+    label: 'Cozy Beanie',
+    emoji: '🧶',
+    swatch: 'linear-gradient(135deg, #B5E8FF 0%, #FFB8DC 55%, #FFF0A8 100%)',
+  },
+] as const;
+
 export const DEFAULT_UNICORN_CONFIG: Readonly<UnicornConfig> = Object.freeze({
   bodyColor: 'pearl-white',
   maneColor: 'rainbow',
@@ -282,6 +337,7 @@ export const DEFAULT_UNICORN_CONFIG: Readonly<UnicornConfig> = Object.freeze({
   hornStyle: 'gold',
   wingStyle: 'fairy',
   accessory: 'flower-crown',
+  hat: 'none',
 });
 
 export function getBodyColorOption(id: BodyColorId): ColorOption<BodyColorId> {
@@ -307,6 +363,7 @@ export function createRandomUnicornConfig(
     hornStyle: pickRandom(HORN_STYLES, rng).id,
     wingStyle: pickRandom(WING_STYLES, rng).id,
     accessory: pickRandom(ACCESSORIES, rng).id,
+    hat: pickRandom(HAT_STYLES, rng).id,
   };
 }
 

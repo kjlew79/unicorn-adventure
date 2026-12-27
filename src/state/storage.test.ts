@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_AUDIO_SETTINGS,
   DEFAULT_UNICORN_CONFIG,
+  HAT_STYLES,
   createDefaultGameProgress,
   type AudioSettings,
   type GameProgress,
@@ -59,7 +60,7 @@ describe('UnicornConfig persistence', () => {
     expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
   });
 
-  it('saves and reloads a custom unicorn config', () => {
+  it('saves and reloads a custom unicorn config including hat', () => {
     const storage = new MemoryStorage();
     const custom: UnicornConfig = {
       bodyColor: 'lavender-dream',
@@ -68,13 +69,51 @@ describe('UnicornConfig persistence', () => {
       hornStyle: 'crystal',
       wingStyle: 'butterfly',
       accessory: 'tiara',
+      hat: 'wizard',
     };
 
     saveUnicornConfig(custom, storage);
     expect(loadUnicornConfig(storage)).toEqual(custom);
   });
 
-  it('recovers gracefully from corrupt JSON and invalid enum values', () => {
+  it('saves and reloads every valid hat style', () => {
+    const storage = new MemoryStorage();
+    for (const option of HAT_STYLES) {
+      const cfg: UnicornConfig = {
+        ...DEFAULT_UNICORN_CONFIG,
+        hat: option.id,
+      };
+      saveUnicornConfig(cfg, storage);
+      expect(loadUnicornConfig(storage)).toEqual(cfg);
+    }
+  });
+
+  it('migrates legacy saved unicorn JSON without a hat key cleanly to hat: "none"', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      STORAGE_KEYS.unicorn,
+      JSON.stringify({
+        bodyColor: 'cotton-candy',
+        maneColor: 'violet-sparkle',
+        maneStyle: 'braided',
+        hornStyle: 'rainbow',
+        wingStyle: 'pegasus',
+        accessory: 'bow',
+      }),
+    );
+
+    expect(loadUnicornConfig(storage)).toEqual({
+      bodyColor: 'cotton-candy',
+      maneColor: 'violet-sparkle',
+      maneStyle: 'braided',
+      hornStyle: 'rainbow',
+      wingStyle: 'pegasus',
+      accessory: 'bow',
+      hat: 'none',
+    });
+  });
+
+  it('recovers gracefully from corrupt JSON and invalid enum values including invalid hat', () => {
     const storage = new MemoryStorage();
     storage.setItem(STORAGE_KEYS.unicorn, '{not valid json!!!');
     expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
@@ -88,6 +127,7 @@ describe('UnicornConfig persistence', () => {
         hornStyle: 42,
         wingStyle: 'dragon',
         accessory: 'heart-cape',
+        hat: 'sombrero-not-real',
       }),
     );
 
@@ -98,7 +138,11 @@ describe('UnicornConfig persistence', () => {
       hornStyle: DEFAULT_UNICORN_CONFIG.hornStyle,
       wingStyle: DEFAULT_UNICORN_CONFIG.wingStyle,
       accessory: 'heart-cape',
+      hat: 'none',
     });
+
+    expect(sanitizeUnicornConfig({ hat: 123 }).hat).toBe('none');
+    expect(sanitizeUnicornConfig({ hat: null }).hat).toBe('none');
   });
 
   it('handles non-object values in sanitizeUnicornConfig', () => {

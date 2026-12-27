@@ -12,6 +12,7 @@ import {
   type AccessoryStyle,
   type ColorOption,
   type DrawUnicornFn,
+  type HatStyle,
   type HornStyle,
   type ManeColorId,
   type ManeStyle,
@@ -1703,6 +1704,676 @@ function drawHeadAccessory(
   ctx.restore();
 }
 
+function drawHat(
+  ctx: CanvasRenderingContext2D,
+  hat: HatStyle,
+  wave: number,
+  time: number,
+): void {
+  if (hat === 'none') return;
+
+  ctx.save();
+
+  if (hat === 'wizard') {
+    // Starry lavender-violet pointed wizard hat with golden band & twinkling stars
+    ctx.translate(-4.8, -17.0);
+    ctx.rotate(-0.27);
+    const tipSway = Math.sin(time * 2.8) * 1.1 + wave * 0.55;
+
+    // Back-to-front wide scalloped/curved storybook brim
+    ctx.beginPath();
+    ctx.moveTo(-16.5, 1.5);
+    ctx.bezierCurveTo(-18, -3.2, -8, -4.5, 0, -4.2);
+    ctx.bezierCurveTo(8, -4.0, 15.5, -2.6, 14.5, 1.4);
+    ctx.bezierCurveTo(13.5, 5.2, 5.5, 5.6, -1.5, 5.4);
+    ctx.bezierCurveTo(-9.5, 5.2, -15.5, 4.6, -16.5, 1.5);
+    ctx.closePath();
+
+    const brimGrad = ctx.createLinearGradient(-16, -4, 14, 5);
+    brimGrad.addColorStop(0, '#B98BFF');
+    brimGrad.addColorStop(0.55, '#864EE0');
+    brimGrad.addColorStop(1, '#6031B3');
+    ctx.fillStyle = brimGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Soft brim edge specular highlight
+    ctx.beginPath();
+    ctx.moveTo(-11.5, 2.5);
+    ctx.quadraticCurveTo(0, 4.2, 10.5, 2.2);
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(255, 240, 255, 0.55)';
+    ctx.stroke();
+
+    // Tall pointed cone with jaunty curved witch/wizard peak
+    const traceCone = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-9.8, 0.4);
+      ctx.bezierCurveTo(-9.2, -10.5, -7.8, -19.5, -10.5 + tipSway, -27.5);
+      ctx.bezierCurveTo(-3.5 + tipSway * 0.6, -24.0, 5.5, -13.5, 9.5, 0.4);
+      ctx.quadraticCurveTo(0, 3.0, -9.8, 0.4);
+      ctx.closePath();
+    };
+
+    traceCone();
+    const coneGrad = ctx.createLinearGradient(-10, -26, 9, 2);
+    coneGrad.addColorStop(0, '#CEAAFF');
+    coneGrad.addColorStop(0.48, '#915AE8');
+    coneGrad.addColorStop(1, '#6736BE');
+    ctx.fillStyle = coneGrad;
+    ctx.fill();
+
+    // Clipped inner sheen + golden hatband + twinkling stars
+    ctx.save();
+    ctx.clip();
+
+    // Soft pastel highlight along front slope
+    ctx.beginPath();
+    ctx.ellipse(2.6, -11, 3.0, 10.5, -0.32, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 246, 255, 0.28)';
+    ctx.fill();
+
+    // Golden hatband
+    ctx.beginPath();
+    ctx.moveTo(-11, -4.4);
+    ctx.quadraticCurveTo(0, -1.6, 11, -4.4);
+    ctx.lineTo(11, 2.2);
+    ctx.quadraticCurveTo(0, 4.8, -11, 2.2);
+    ctx.closePath();
+    const bandGrad = ctx.createLinearGradient(-10, -4, 10, 2);
+    bandGrad.addColorStop(0, '#FFF5B8');
+    bandGrad.addColorStop(0.5, '#FFD166');
+    bandGrad.addColorStop(1, '#E59819');
+    ctx.fillStyle = bandGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Twinkling stars on cone
+    const p1 = 0.65 + 0.35 * Math.sin(time * 4.5);
+    const p2 = 0.65 + 0.35 * Math.sin(time * 4.5 + 2.1);
+    drawFivePointStar(ctx, -2.8, -11.5, 3.2, 1.45, -Math.PI / 2 + 0.15);
+    ctx.fillStyle = '#FFE566';
+    ctx.fill();
+    drawMiniSparkle(ctx, 2.4, -7.2, 2.0 + p1 * 1.1, '#FFFDF0', time * 0.7);
+    drawMiniSparkle(ctx, -5.6, -18.5, 1.8 + p2 * 1.2, '#FFE875', -time * 0.6);
+    ctx.restore();
+
+    // Crisp warm plum outline around cone
+    traceCone();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Tiny golden buckle/star clasp on hatband
+    drawFivePointStar(ctx, 0.2, -0.6, 3.1, 1.4, -Math.PI / 2);
+    ctx.fillStyle = '#FFF7C2';
+    ctx.fill();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Tiny magical twinkle near hat tip
+    const tipPulse = 0.6 + 0.4 * Math.sin(time * 5.2 + 1.0);
+    drawMiniSparkle(
+      ctx,
+      -10.5 + tipSway,
+      -28.0,
+      2.1 + tipPulse * 1.5,
+      '#FFF6B3',
+      time * 0.8,
+    );
+  } else if (hat === 'party') {
+    // Pastel rainbow-striped polka-dot cone party hat with fluffy sunny pom-pom
+    ctx.translate(-4.3, -17.0);
+    ctx.rotate(-0.25);
+
+    const traceCone = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-9.2, 1.0);
+      ctx.lineTo(0, -23.5);
+      ctx.lineTo(9.2, 1.0);
+      ctx.quadraticCurveTo(0, 3.8, -9.2, 1.0);
+      ctx.closePath();
+    };
+
+    traceCone();
+    ctx.save();
+    ctx.clip();
+
+    // Pastel rainbow diagonal bands
+    const partyBands = [
+      '#FF8DC7',
+      '#FFE066',
+      '#7CE6C2',
+      '#7CC8FF',
+      '#C79BFF',
+      '#FFAE85',
+    ];
+    ctx.save();
+    ctx.rotate(-0.34);
+    for (let i = 0; i < partyBands.length; i++) {
+      ctx.fillStyle = partyBands[i];
+      ctx.fillRect(-16, -26 + i * 5.2, 34, 5.6);
+    }
+    ctx.restore();
+
+    // Cheerful cream polka dots
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+    const dots: readonly [number, number, number][] = [
+      [-4.2, -3.5, 1.6],
+      [2.6, -4.5, 1.5],
+      [-1.0, -10.0, 1.6],
+      [3.2, -11.5, 1.3],
+      [-2.2, -16.2, 1.3],
+    ];
+    for (const [dx, dy, dr] of dots) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft glossy cone highlight
+    ctx.beginPath();
+    ctx.moveTo(1.2, -21);
+    ctx.lineTo(6.4, 1.0);
+    ctx.lineTo(3.4, 1.4);
+    ctx.lineTo(0.2, -20.5);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.fill();
+    ctx.restore();
+
+    traceCone();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Scalloped pastel ruffle trim along bottom rim
+    const trimPuffs: readonly [number, number, string][] = [
+      [-8.2, 1.4, '#FFF2B2'],
+      [-4.2, 2.3, '#FFB8DC'],
+      [0.0, 2.6, '#A8F0D8'],
+      [4.2, 2.3, '#B5E2FF'],
+      [8.2, 1.4, '#E0C3FF'],
+    ];
+    for (const [px, py, pColor] of trimPuffs) {
+      ctx.beginPath();
+      ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = pColor;
+      ctx.fill();
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = OUTLINE;
+      ctx.stroke();
+    }
+
+    // Fluffy sunny-yellow pom-pom at peak
+    const pomY = -24.5;
+    const pomGrad = ctx.createRadialGradient(-1.2, pomY - 1.2, 0.8, 0, pomY, 5.4);
+    pomGrad.addColorStop(0, '#FFFDF0');
+    pomGrad.addColorStop(0.5, '#FFE066');
+    pomGrad.addColorStop(1, '#FFB703');
+    ctx.fillStyle = pomGrad;
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI * 2) / 6;
+      const cx = Math.cos(a) * 2.5;
+      const cy = pomY + Math.sin(a) * 2.5;
+      ctx.moveTo(cx + 2.7, cy);
+      ctx.arc(cx, cy, 2.7, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    // Outer scalloped pom-pom contour
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI * 2) / 6;
+      const cx = Math.cos(a) * 2.5;
+      const cy = pomY + Math.sin(a) * 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.7, a - 1.15, a + 1.15);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, pomY, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = pomGrad;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-1.2, pomY - 1.2, 1.3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fill();
+  } else if (hat === 'sun-hat') {
+    // Warm straw-cream wide-brim sun hat with pastel pink ribbon & little daisy
+    ctx.translate(-4.8, -16.8);
+    ctx.rotate(-0.27);
+
+    // Wide gently waving straw brim
+    ctx.beginPath();
+    ctx.moveTo(-18.8, 2.6);
+    ctx.bezierCurveTo(-19.8, -2.5, -10.5, -4.4, 0, -4.2);
+    ctx.bezierCurveTo(10.0, -4.0, 16.5, -2.2, 15.6, 2.0);
+    ctx.bezierCurveTo(14.8, 5.5, 7.6, 4.7, 0, 5.3);
+    ctx.bezierCurveTo(-8.2, 5.9, -17.6, 6.4, -18.8, 2.6);
+    ctx.closePath();
+
+    const brimGrad = ctx.createLinearGradient(-17, -4, 15, 6);
+    brimGrad.addColorStop(0, '#FFF8DC');
+    brimGrad.addColorStop(0.55, '#F5D88E');
+    brimGrad.addColorStop(1, '#DFB45E');
+    ctx.fillStyle = brimGrad;
+    ctx.fill();
+
+    // Subtle woven straw ridges clipped to brim
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(186, 134, 52, 0.32)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.5, 13.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0.5, 10.5, 2.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Trailing pastel pink ribbon tails off back-left of brim
+    ctx.beginPath();
+    ctx.moveTo(-9.0, -1.5);
+    ctx.quadraticCurveTo(-15.5, 0.5, -18.2, 5.8);
+    ctx.lineTo(-14.8, 5.4);
+    ctx.quadraticCurveTo(-12.2, 1.5, -7.8, -0.2);
+    ctx.closePath();
+    ctx.fillStyle = '#FF8AC4';
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Rounded straw dome crown
+    const traceDome = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-9.6, -0.5);
+      ctx.bezierCurveTo(-10.0, -10.5, -5.5, -13.5, 0, -13.5);
+      ctx.bezierCurveTo(5.5, -13.5, 10.0, -10.5, 9.6, -0.5);
+      ctx.quadraticCurveTo(0, 2.2, -9.6, -0.5);
+      ctx.closePath();
+    };
+
+    traceDome();
+    const domeGrad = ctx.createLinearGradient(-8, -13, 8, 2);
+    domeGrad.addColorStop(0, '#FFFBE6');
+    domeGrad.addColorStop(0.52, '#F7DD96');
+    domeGrad.addColorStop(1, '#E0B562');
+    ctx.fillStyle = domeGrad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+
+    // Woven crown texture arcs
+    ctx.strokeStyle = 'rgba(186, 134, 52, 0.28)';
+    ctx.lineWidth = 1.0;
+    for (const ry of [-9.5, -6.5]) {
+      ctx.beginPath();
+      ctx.moveTo(-10, ry);
+      ctx.quadraticCurveTo(0, ry + 2.2, 10, ry);
+      ctx.stroke();
+    }
+
+    // Pastel pink satin ribbon band
+    ctx.beginPath();
+    ctx.moveTo(-10.5, -4.6);
+    ctx.quadraticCurveTo(0, -1.8, 10.5, -4.6);
+    ctx.lineTo(10.5, 0.6);
+    ctx.quadraticCurveTo(0, 3.2, -10.5, 0.6);
+    ctx.closePath();
+    const ribGrad = ctx.createLinearGradient(-10, -4, 10, 2);
+    ribGrad.addColorStop(0, '#FFB5DA');
+    ribGrad.addColorStop(0.5, '#FF79BC');
+    ribGrad.addColorStop(1, '#E5509A');
+    ctx.fillStyle = ribGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Sunny dome specular highlight
+    ctx.beginPath();
+    ctx.ellipse(-2.5, -9.5, 4.0, 2.0, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fill();
+    ctx.restore();
+
+    traceDome();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Cute little daisy perched on the pink ribbon
+    ctx.save();
+    ctx.translate(4.6, -2.4);
+    // Tiny mint leaves behind daisy
+    ctx.fillStyle = '#7CE09B';
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.ellipse(-3.2, 1.4, 2.8, 1.3, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(3.0, 1.6, 2.6, 1.2, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 5 white daisy petals
+    ctx.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 1.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Sunny daisy center
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.7, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFD166';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (hat === 'cowboy') {
+    // Warm storybook caramel/peach cowboy hat with curved brim & tiny gold star badge
+    ctx.translate(-4.6, -17.0);
+    ctx.rotate(-0.26);
+
+    // Rolled curved-up cowboy brim
+    ctx.beginPath();
+    ctx.moveTo(-16.2, -4.6);
+    ctx.bezierCurveTo(-15.5, 2.2, -7.8, 5.2, 0, 4.8);
+    ctx.bezierCurveTo(7.8, 4.4, 14.5, 1.8, 15.0, -4.8);
+    ctx.bezierCurveTo(13.2, -2.0, 7.2, -1.2, 0, -1.4);
+    ctx.bezierCurveTo(-7.2, -1.6, -13.8, -2.0, -16.2, -4.6);
+    ctx.closePath();
+
+    const brimGrad = ctx.createLinearGradient(-16, -4, 15, 5);
+    brimGrad.addColorStop(0, '#FFD4AD');
+    brimGrad.addColorStop(0.52, '#E5975E');
+    brimGrad.addColorStop(1, '#BF6E3C');
+    ctx.fillStyle = brimGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Pinched double-bump cowboy crown
+    const traceCrown = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-9.6, 0.2);
+      ctx.bezierCurveTo(-10.2, -7.5, -8.5, -14.8, -4.4, -15.2);
+      ctx.quadraticCurveTo(0, -11.8, 4.4, -15.2);
+      ctx.bezierCurveTo(8.5, -14.8, 10.2, -7.5, 9.6, 0.2);
+      ctx.quadraticCurveTo(0, 2.6, -9.6, 0.2);
+      ctx.closePath();
+    };
+
+    traceCrown();
+    const crownGrad = ctx.createLinearGradient(-9, -15, 9, 2);
+    crownGrad.addColorStop(0, '#FFDEC0');
+    crownGrad.addColorStop(0.5, '#E89B62');
+    crownGrad.addColorStop(1, '#C47340');
+    ctx.fillStyle = crownGrad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+
+    // Soft highlight on twin crown bumps
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(-4.4, -11.5, 2.6, 2.2, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(4.0, -11.5, 2.5, 2.0, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Berry-rose cowboy hatband with golden stitching
+    ctx.beginPath();
+    ctx.moveTo(-10.5, -4.2);
+    ctx.quadraticCurveTo(0, -1.6, 10.5, -4.2);
+    ctx.lineTo(10.5, 0.8);
+    ctx.quadraticCurveTo(0, 3.2, -10.5, 0.8);
+    ctx.closePath();
+    ctx.fillStyle = '#C95486';
+    ctx.fill();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+    ctx.restore();
+
+    traceCrown();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Soft brim front highlight curve
+    ctx.beginPath();
+    ctx.moveTo(-10.5, 1.8);
+    ctx.quadraticCurveTo(0, 3.6, 10.0, 1.6);
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(255, 242, 224, 0.55)';
+    ctx.stroke();
+
+    // Tiny shiny golden sheriff star badge on front center
+    drawFivePointStar(ctx, 0.2, -4.2, 3.8, 1.7, -Math.PI / 2);
+    const starGrad = ctx.createRadialGradient(-0.5, -5.0, 0.4, 0.2, -4.2, 3.8);
+    starGrad.addColorStop(0, '#FFFDF0');
+    starGrad.addColorStop(0.55, '#FFE066');
+    starGrad.addColorStop(1, '#F29E0A');
+    ctx.fillStyle = starGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+  } else if (hat === 'beret') {
+    // Soft berry-pink French beret tilted jauntily with cute little top stem
+    ctx.translate(-5.4, -16.4);
+    ctx.rotate(-0.34);
+
+    // Cute little French beret top stem
+    ctx.beginPath();
+    ctx.moveTo(-1.5, -11.5);
+    ctx.quadraticCurveTo(-2.5, -15.5, -4.2, -16.2);
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-1.5, -11.5);
+    ctx.quadraticCurveTo(-2.5, -15.5, -4.2, -16.2);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#FF90BE';
+    ctx.stroke();
+
+    // Snug dark-berry headband cuff along base
+    ctx.beginPath();
+    ctx.ellipse(-0.4, 1.2, 10.2, 2.8, 0.04, 0, Math.PI * 2);
+    ctx.fillStyle = '#B82D68';
+    ctx.fill();
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Plush puffed asymmetrical beret pancake dome
+    const traceBeret = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-10.2, 0.8);
+      ctx.bezierCurveTo(-15.5, -1.6, -15.2, -9.2, -7.8, -11.6);
+      ctx.bezierCurveTo(-2.2, -13.4, 5.2, -12.6, 9.6, -8.2);
+      ctx.bezierCurveTo(13.2, -4.6, 12.2, -0.4, 9.6, 0.8);
+      ctx.quadraticCurveTo(0, 2.8, -10.2, 0.8);
+      ctx.closePath();
+    };
+
+    traceBeret();
+    const beretGrad = ctx.createLinearGradient(-12, -12, 10, 3);
+    beretGrad.addColorStop(0, '#FFAAD0');
+    beretGrad.addColorStop(0.5, '#F25A9B');
+    beretGrad.addColorStop(1, '#C73373');
+    ctx.fillStyle = beretGrad;
+    ctx.fill();
+
+    // Soft specular highlight & cozy fabric fold crease clipped to beret
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.ellipse(-2.0, -8.2, 6.2, 2.6, -0.14, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 240, 248, 0.42)';
+    ctx.fill();
+
+    // Soft underside fold shadow
+    ctx.beginPath();
+    ctx.moveTo(-12, -1.2);
+    ctx.quadraticCurveTo(-2, 1.4, 10, -0.8);
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = 'rgba(130, 26, 72, 0.34)';
+    ctx.stroke();
+    ctx.restore();
+
+    traceBeret();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Tiny golden pearl-star pin accent on front side of beret
+    drawMiniSparkle(ctx, 4.8, -4.2, 2.6, '#FFF2A6', 0.3);
+  } else if (hat === 'beanie') {
+    // Pastel striped knit beanie with ribbed cuff & fluffy white pom-pom
+    ctx.translate(-4.8, -16.1);
+    ctx.rotate(-0.28);
+
+    // Fluffy white/cream pom-pom sitting on top
+    const pomY = -16.8;
+    const pomGrad = ctx.createRadialGradient(-1.4, pomY - 1.4, 0.8, 0, pomY, 6.2);
+    pomGrad.addColorStop(0, '#FFFFFF');
+    pomGrad.addColorStop(0.65, '#FFF7FC');
+    pomGrad.addColorStop(1, '#E4D6F2');
+    ctx.fillStyle = pomGrad;
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1.6;
+
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI * 2) / 6;
+      const cx = Math.cos(a) * 2.8;
+      const cy = pomY + Math.sin(a) * 2.8;
+      ctx.moveTo(cx + 3.0, cy);
+      ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI * 2) / 6;
+      const cx = Math.cos(a) * 2.8;
+      const cy = pomY + Math.sin(a) * 2.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.0, a - 1.15, a + 1.15);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, pomY, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = pomGrad;
+    ctx.fill();
+
+    // Rounded knit dome
+    const traceDome = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-10.5, -1.2);
+      ctx.bezierCurveTo(-11.2, -11.5, -6.4, -15.4, 0, -15.4);
+      ctx.bezierCurveTo(6.4, -15.4, 11.2, -11.5, 10.5, -1.2);
+      ctx.closePath();
+    };
+
+    traceDome();
+    ctx.save();
+    ctx.clip();
+
+    // Pastel knit stripes
+    const stripes: readonly [number, number, string][] = [
+      [-16.0, 4.2, '#C8B2FF'],
+      [-11.8, 3.8, '#A5E4FF'],
+      [-8.0, 3.8, '#FFB8DC'],
+      [-4.2, 4.0, '#FFF0A8'],
+    ];
+    for (const [sy, sh, sColor] of stripes) {
+      ctx.fillStyle = sColor;
+      ctx.fillRect(-12, sy, 24, sh + 0.4);
+    }
+
+    // Subtle vertical knit stitch ribs
+    ctx.strokeStyle = 'rgba(90, 61, 102, 0.22)';
+    ctx.lineWidth = 1.0;
+    for (const rx of [-7.0, -3.5, 0, 3.5, 7.0]) {
+      ctx.beginPath();
+      ctx.moveTo(rx * 0.45, -15.2);
+      ctx.quadraticCurveTo(rx * 1.05, -8.5, rx, -1.0);
+      ctx.stroke();
+    }
+
+    // Soft dome highlight
+    ctx.beginPath();
+    ctx.ellipse(-3.2, -10.0, 3.2, 2.0, -0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.fill();
+    ctx.restore();
+
+    traceDome();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+
+    // Cozy thick folded ribbed cuff
+    const traceCuff = (): void => {
+      ctx.beginPath();
+      ctx.moveTo(-11.4, -2.2);
+      ctx.quadraticCurveTo(0, -0.2, 11.4, -2.2);
+      ctx.bezierCurveTo(12.6, -2.0, 12.6, 2.4, 11.2, 2.8);
+      ctx.quadraticCurveTo(0, 4.8, -11.2, 2.8);
+      ctx.bezierCurveTo(-12.6, 2.4, -12.6, -2.0, -11.4, -2.2);
+      ctx.closePath();
+    };
+
+    traceCuff();
+    const cuffGrad = ctx.createLinearGradient(0, -2, 0, 4.5);
+    cuffGrad.addColorStop(0, '#FFF8FC');
+    cuffGrad.addColorStop(0.55, '#FFD6EA');
+    cuffGrad.addColorStop(1, '#F2A9CD');
+    ctx.fillStyle = cuffGrad;
+    ctx.fill();
+
+    // Ribbing strokes clipped to cuff
+    ctx.save();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(90, 61, 102, 0.34)';
+    ctx.lineWidth = 1.2;
+    for (let rx = -9; rx <= 9; rx += 3) {
+      ctx.beginPath();
+      ctx.moveTo(rx, -2.4);
+      ctx.lineTo(rx, 4.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    traceCuff();
+    ctx.lineWidth = 1.9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function drawHeadAssembly(
   ctx: CanvasRenderingContext2D,
   config: UnicornConfig,
@@ -1821,7 +2492,10 @@ function drawHeadAssembly(
   // 9. Near ear (perky beside forelock)
   drawEar(ctx, -8.5, -11.5, -0.26 - anim.earAngle, bodyColor, 1.0);
 
-  // 10. Head accessory (flower-crown, tiara, or bow)
+  // 10. Optional storybook hat (perched behind horn so horn stays proudly visible)
+  drawHat(ctx, config.hat, anim.maneWave, time);
+
+  // 11. Head accessory (flower-crown, tiara, or bow)
   drawHeadAccessory(ctx, config.accessory, time);
 
   ctx.restore();
