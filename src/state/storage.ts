@@ -4,6 +4,7 @@ import {
   CHALLENGE_IDS,
   DEFAULT_AUDIO_SETTINGS,
   DEFAULT_UNICORN_CONFIG,
+  HAT_STYLES,
   HORN_STYLES,
   MANE_COLORS,
   MANE_STYLES,
@@ -14,6 +15,7 @@ import {
   type BodyColorId,
   type ChallengeId,
   type GameProgress,
+  type HatStyle,
   type HornStyle,
   type ManeColorId,
   type ManeStyle,
@@ -39,6 +41,7 @@ const VALID_MANE_STYLES = new Set<string>(MANE_STYLES.map((s) => s.id));
 const VALID_HORN_STYLES = new Set<string>(HORN_STYLES.map((s) => s.id));
 const VALID_WING_STYLES = new Set<string>(WING_STYLES.map((s) => s.id));
 const VALID_ACCESSORIES = new Set<string>(ACCESSORIES.map((a) => a.id));
+const VALID_HATS = new Set<string>(HAT_STYLES.map((h) => h.id));
 const VALID_CHALLENGE_IDS = new Set<string>(CHALLENGE_IDS);
 
 function getDefaultStorage(): StorageLike | null {
@@ -132,6 +135,11 @@ export function sanitizeUnicornConfig(raw: unknown): UnicornConfig {
       ? (source.accessory as AccessoryStyle)
       : DEFAULT_UNICORN_CONFIG.accessory;
 
+  const hat =
+    typeof source.hat === 'string' && VALID_HATS.has(source.hat)
+      ? (source.hat as HatStyle)
+      : DEFAULT_UNICORN_CONFIG.hat;
+
   return {
     bodyColor,
     maneColor,
@@ -139,6 +147,7 @@ export function sanitizeUnicornConfig(raw: unknown): UnicornConfig {
     hornStyle,
     wingStyle,
     accessory,
+    hat,
   };
 }
 

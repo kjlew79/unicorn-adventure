@@ -414,11 +414,11 @@ button:focus-visible {
   max-height: 56%;
 }
 
-/* Category Icon Bar (6 big round icon tabs) */
+/* Category Icon Bar (7 big round icon tabs) */
 .category-tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -1126,8 +1126,19 @@ button:focus-visible {
     max-height: 58%;
   }
 
+  /* 4+3 centered wrap keeps all 7 tabs huge (~88x48px) with zero horizontal scroll */
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
   .category-tab {
-    min-height: 50px;
+    flex: 0 0 calc((100% - 18px) / 4);
+    min-width: 48px;
+    min-height: 48px;
+    padding: 4px 2px;
     border-radius: 15px;
   }
 
@@ -1136,7 +1147,7 @@ button:focus-visible {
   }
 
   .category-tab-label {
-    font-size: 10px;
+    font-size: 10.5px;
   }
 
   .options-grid {
@@ -1260,6 +1271,19 @@ button:focus-visible {
     padding-bottom: calc(var(--safe-bottom) + 12px);
     padding-left: 14px;
   }
+
+  /* 4+3 centered wrap keeps all 7 tabs spacious inside the landscape side-tray */
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .category-tab {
+    flex: 0 0 calc((100% - 18px) / 4);
+    min-width: 48px;
+  }
 }
 
 /* Compact Phone Landscape (height <= 460px, e.g. iPhone SE 667x375, iPhone 15 844x390) */
@@ -1285,18 +1309,33 @@ button:focus-visible {
     gap: 6px;
   }
 
+  .category-tabs {
+    gap: 5px;
+  }
+
   .category-tab {
+    flex: 0 0 calc((100% - 15px) / 4);
+    min-width: 48px;
     min-height: 48px;
-    padding: 3px 2px;
+    padding: 4px 4px;
+    flex-direction: row;
+    gap: 4px;
     border-radius: 14px;
+    box-shadow: 0 3px 0 rgba(182, 144, 219, 0.28);
+  }
+
+  .category-tab.is-active {
+    box-shadow: 0 3px 0 #cc3c84, 0 5px 10px rgba(255, 93, 168, 0.28);
+    transform: translateY(-1px);
   }
 
   .category-tab-icon {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .category-tab-label {
-    display: none; /* Icon-only tabs keep swatches generous on 375px-tall landscape */
+    display: inline;
+    font-size: 11px;
   }
 
   .options-grid {
@@ -1465,6 +1504,77 @@ button:focus-visible {
   }
 }
 
+/* Wide Phone Landscape (e.g. iPhone 14/15/Pro 844x390 -> 932x430):
+   Single-row 7 tabs (~52x48px) + 3-col style pills fit all 7 hats with zero clipping/scroll */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 780px) {
+  .customizer-tray {
+    flex: 0 0 clamp(392px, 49%, 470px);
+    padding-top: calc(var(--safe-top) + 72px);
+    padding-left: 12px;
+    padding-right: calc(var(--safe-right) + 12px);
+    padding-bottom: calc(var(--safe-bottom) + 8px);
+    gap: 6px;
+  }
+
+  .category-tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .category-tab {
+    flex: initial;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 3px 2px;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .category-tab-icon {
+    font-size: 20px;
+  }
+
+  .category-tab-label {
+    font-size: 9.5px;
+  }
+
+  .options-scroll {
+    padding: 3px 2px 4px;
+  }
+
+  .options-grid--styles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .style-pill-btn {
+    min-height: 48px;
+    padding: 4px 6px;
+    gap: 6px;
+  }
+
+  .style-pill-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 16px;
+  }
+
+  .style-pill-label {
+    font-size: 12px;
+    line-height: 1.05;
+  }
+
+  .style-pill-btn .swatch-check {
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+}
+
 /* 3) iPad & Large Screens (768px+ Portrait & Landscape) */
 @media (min-width: 768px) and (min-height: 600px) {
   .global-audio-hud {
@@ -1612,6 +1722,19 @@ button:focus-visible {
   .customizer-tray {
     padding-top: calc(var(--safe-top) + 98px);
     padding-left: 20px;
+  }
+
+  .category-tabs {
+    gap: 8px;
+  }
+
+  .category-tab {
+    flex: 0 0 calc((100% - 24px) / 4);
+    min-height: 58px;
+  }
+
+  .category-tab-icon {
+    font-size: 26px;
   }
 }
 
