@@ -27,6 +27,7 @@ import { createCarrotMeadowGame } from './games/carrotMeadow';
 import { createRainbowCourseGame } from './games/rainbowCourse';
 import { createStarlightHopGame } from './games/starlightHop';
 import { createSkyHoopsGame } from './games/skyHoops';
+import { createRainbowBalletGame } from './games/rainbowBallet';
 
 function bootstrap(): void {
   const appRoot = document.getElementById('app');
@@ -128,6 +129,8 @@ function bootstrap(): void {
         return createStarlightHopGame(appContext);
       case 'sky-hoops':
         return createSkyHoopsGame(appContext);
+      case 'rainbow-ballet':
+        return createRainbowBalletGame(appContext);
     }
   }
 

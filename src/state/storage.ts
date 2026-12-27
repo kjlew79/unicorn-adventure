@@ -163,6 +163,7 @@ export function sanitizeGameProgress(raw: unknown): GameProgress {
     'rainbow-course': sanitizeNonNegativeInt(rawCounts['rainbow-course'], 0),
     'starlight-hop': sanitizeNonNegativeInt(rawCounts['starlight-hop'], 0),
     'sky-hoops': sanitizeNonNegativeInt(rawCounts['sky-hoops'], 0),
+    'rainbow-ballet': sanitizeNonNegativeInt(rawCounts['rainbow-ballet'], 0),
   };
 
   const earnedStickerSet = new Set<ChallengeId>();
