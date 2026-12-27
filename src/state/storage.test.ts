@@ -3,8 +3,13 @@ import {
   DEFAULT_AUDIO_SETTINGS,
   DEFAULT_UNICORN_CONFIG,
   HAT_STYLES,
+  ROYAL_THRESHOLDS,
+  computeRoyalRank,
+  createDefaultExploreProgress,
   createDefaultGameProgress,
+  getExploreTotal,
   type AudioSettings,
+  type ExploreProgress,
   type GameProgress,
   type UnicornConfig,
 } from '../types';
@@ -12,13 +17,17 @@ import {
   STORAGE_KEYS,
   clearAllSavedData,
   loadAudioSettings,
+  loadExploreProgress,
   loadGameProgress,
   loadUnicornConfig,
   recordChallengeCompletion,
+  recordExploreCollection,
   sanitizeAudioSettings,
+  sanitizeExploreProgress,
   sanitizeGameProgress,
   sanitizeUnicornConfig,
   saveAudioSettings,
+  saveExploreProgress,
   saveGameProgress,
   saveUnicornConfig,
   type StorageLike,
@@ -422,6 +431,230 @@ describe('AudioSettings persistence', () => {
   });
 });
 
+describe('ExploreProgress & Royal Progression persistence', () => {
+  it('returns default explore progress when storage is empty', () => {
+    const storage = new MemoryStorage();
+    expect(loadExploreProgress(storage)).toEqual(createDefaultExploreProgress());
+    expect(loadExploreProgress(storage)).toEqual({
+      carrotsEaten: 0,
+      starsCollected: 0,
+      surprisesFound: 0,
+      royalRank: 'unicorn',
+    });
+  });
+
+  it('handles legacy storage containing unicorn/progress/audio with no explore key', () => {
+    const storage = new MemoryStorage();
+    saveUnicornConfig(
+      { ...DEFAULT_UNICORN_CONFIG, bodyColor: 'cotton-candy' },
+      storage,
+    );
+    saveGameProgress(
+      { ...createDefaultGameProgress(), totalStars: 12, hasCustomized: true },
+      storage,
+    );
+    saveAudioSettings(
+      { sfxEnabled: true, musicEnabled: false, voiceEnabled: true },
+      storage,
+    );
+
+    expect(storage.getItem(STORAGE_KEYS.explore)).toBeNull();
+    expect(loadExploreProgress(storage)).toEqual(createDefaultExploreProgress());
+  });
+
+  it('saves and reloads explore progress cleanly', () => {
+    const storage = new MemoryStorage();
+    const progress: ExploreProgress = {
+      carrotsEaten: 9,
+      starsCollected: 5,
+      surprisesFound: 3,
+      royalRank: 'princess',
+    };
+
+    saveExploreProgress(progress, storage);
+    expect(loadExploreProgress(storage)).toEqual(progress);
+  });
+
+  it('sanitizes corrupt JSON, non-objects, negative/NaN/float counts, and invalid ranks', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(STORAGE_KEYS.explore, '{not valid json!!!');
+    expect(loadExploreProgress(storage)).toEqual(createDefaultExploreProgress());
+
+    expect(sanitizeExploreProgress(null)).toEqual(createDefaultExploreProgress());
+    expect(sanitizeExploreProgress(['array'])).toEqual(createDefaultExploreProgress());
+    expect(sanitizeExploreProgress('bad')).toEqual(createDefaultExploreProgress());
+
+    expect(
+      sanitizeExploreProgress({
+        carrotsEaten: 4.9,
+        starsCollected: -3,
+        surprisesFound: Number.NaN,
+        royalRank: 'empress-invalid',
+      }),
+    ).toEqual({
+      carrotsEaten: 4,
+      starsCollected: 0,
+      surprisesFound: 0,
+      royalRank: 'unicorn',
+    });
+  });
+
+  it('preserves royalRank monotonically during sanitization and upgrades stale ranks from counts', () => {
+    // Never demotes if stored rank is higher than current total
+    expect(
+      sanitizeExploreProgress({
+        carrotsEaten: 2,
+        starsCollected: 1,
+        surprisesFound: 0,
+        royalRank: 'princess',
+      }),
+    ).toEqual({
+      carrotsEaten: 2,
+      starsCollected: 1,
+      surprisesFound: 0,
+      royalRank: 'princess',
+    });
+
+    expect(
+      sanitizeExploreProgress({
+        carrotsEaten: 5,
+        starsCollected: 5,
+        surprisesFound: 5,
+        royalRank: 'queen',
+      }),
+    ).toEqual({
+      carrotsEaten: 5,
+      starsCollected: 5,
+      surprisesFound: 5,
+      royalRank: 'queen',
+    });
+
+    // Upgrades stale 'unicorn' rank when counts already meet Princess or Queen thresholds
+    expect(
+      sanitizeExploreProgress({
+        carrotsEaten: 10,
+        starsCollected: 5,
+        surprisesFound: 0,
+        royalRank: 'unicorn',
+      }).royalRank,
+    ).toBe('princess');
+
+    expect(
+      sanitizeExploreProgress({
+        carrotsEaten: 20,
+        starsCollected: 10,
+        surprisesFound: 5,
+        royalRank: 'princess',
+      }).royalRank,
+    ).toBe('queen');
+  });
+
+  it('computes totals and monotonic royal ranks accurately via helpers', () => {
+    expect(ROYAL_THRESHOLDS).toEqual({ princess: 15, queen: 35 });
+    expect(computeRoyalRank(0)).toBe('unicorn');
+    expect(computeRoyalRank(14)).toBe('unicorn');
+    expect(computeRoyalRank(15)).toBe('princess');
+    expect(computeRoyalRank(34)).toBe('princess');
+    expect(computeRoyalRank(35)).toBe('queen');
+    expect(computeRoyalRank(0, 'princess')).toBe('princess');
+    expect(computeRoyalRank(10, 'queen')).toBe('queen');
+    expect(computeRoyalRank(20, 'queen')).toBe('queen');
+    expect(
+      getExploreTotal({
+        carrotsEaten: 7,
+        starsCollected: 5,
+        surprisesFound: 3,
+        royalRank: 'princess',
+      }),
+    ).toBe(15);
+  });
+
+  it('promotes to Princess at 15 and Queen at 35 with no duplicate promotions on subsequent items', () => {
+    const initial = createDefaultExploreProgress();
+
+    // Collect 14 mixed items -> still 'unicorn'
+    let state = initial;
+    for (let i = 0; i < 6; i += 1) {
+      const res = recordExploreCollection(state, 'carrot');
+      expect(res.promotedTo).toBeNull();
+      expect(res.progress.royalRank).toBe('unicorn');
+      state = res.progress;
+    }
+    for (let i = 0; i < 5; i += 1) {
+      const res = recordExploreCollection(state, 'star');
+      expect(res.promotedTo).toBeNull();
+      expect(res.progress.royalRank).toBe('unicorn');
+      state = res.progress;
+    }
+    for (let i = 0; i < 3; i += 1) {
+      const res = recordExploreCollection(state, 'surprise');
+      expect(res.promotedTo).toBeNull();
+      expect(res.progress.royalRank).toBe('unicorn');
+      state = res.progress;
+    }
+    expect(getExploreTotal(state)).toBe(14);
+    expect(initial.carrotsEaten).toBe(0); // Immutability check
+
+    // 15th item -> promotes to Princess!
+    const princessRes = recordExploreCollection(state, 'carrot');
+    expect(princessRes.totalCollected).toBe(15);
+    expect(princessRes.promotedTo).toBe('princess');
+    expect(princessRes.progress.royalRank).toBe('princess');
+    expect(princessRes.progress.carrotsEaten).toBe(7);
+
+    // 16th item -> stays Princess, no duplicate promotion
+    const sixteenth = recordExploreCollection(princessRes.progress, 'star');
+    expect(sixteenth.totalCollected).toBe(16);
+    expect(sixteenth.promotedTo).toBeNull();
+    expect(sixteenth.progress.royalRank).toBe('princess');
+
+    // Advance to 34 total items -> still Princess, no promotion
+    const at34 = recordExploreCollection(sixteenth.progress, 'surprise', 18);
+    expect(at34.totalCollected).toBe(34);
+    expect(at34.promotedTo).toBeNull();
+    expect(at34.progress.royalRank).toBe('princess');
+
+    // 35th item -> promotes to Queen!
+    const queenRes = recordExploreCollection(at34.progress, 'star');
+    expect(queenRes.totalCollected).toBe(35);
+    expect(queenRes.promotedTo).toBe('queen');
+    expect(queenRes.progress.royalRank).toBe('queen');
+
+    // 36th and beyond -> stays Queen, no duplicate promotion
+    const thirtySixth = recordExploreCollection(queenRes.progress, 'carrot', 5);
+    expect(thirtySixth.totalCollected).toBe(40);
+    expect(thirtySixth.promotedTo).toBeNull();
+    expect(thirtySixth.progress.royalRank).toBe('queen');
+  });
+
+  it('never demotes or re-triggers an already-held royal rank', () => {
+    const existingPrincess: ExploreProgress = {
+      carrotsEaten: 10,
+      starsCollected: 4,
+      surprisesFound: 0,
+      royalRank: 'princess',
+    };
+
+    // Crossing total 15 when already 'princess' must NOT re-trigger Princess promotion
+    const res = recordExploreCollection(existingPrincess, 'surprise', 1);
+    expect(res.totalCollected).toBe(15);
+    expect(res.progress.royalRank).toBe('princess');
+    expect(res.promotedTo).toBeNull();
+
+    // Existing Queen with lower count stays Queen and never re-promotes
+    const existingQueen: ExploreProgress = {
+      carrotsEaten: 3,
+      starsCollected: 0,
+      surprisesFound: 0,
+      royalRank: 'queen',
+    };
+    const queenStay = recordExploreCollection(existingQueen, 'carrot', 2);
+    expect(queenStay.totalCollected).toBe(5);
+    expect(queenStay.progress.royalRank).toBe('queen');
+    expect(queenStay.promotedTo).toBeNull();
+  });
+});
+
 describe('Resilience & cleanup', () => {
   it('never throws when storage throws SecurityError or QuotaExceededError', () => {
     const broken = createThrowingStorage();
@@ -434,11 +667,16 @@ describe('Resilience & cleanup', () => {
     ).not.toThrow();
     expect(() => loadAudioSettings(broken)).not.toThrow();
     expect(() => saveAudioSettings(DEFAULT_AUDIO_SETTINGS, broken)).not.toThrow();
+    expect(() => loadExploreProgress(broken)).not.toThrow();
+    expect(() =>
+      saveExploreProgress(createDefaultExploreProgress(), broken),
+    ).not.toThrow();
     expect(() => clearAllSavedData(broken)).not.toThrow();
 
     expect(loadUnicornConfig(broken)).toEqual(DEFAULT_UNICORN_CONFIG);
     expect(loadGameProgress(broken)).toEqual(createDefaultGameProgress());
     expect(loadAudioSettings(broken)).toEqual(DEFAULT_AUDIO_SETTINGS);
+    expect(loadExploreProgress(broken)).toEqual(createDefaultExploreProgress());
   });
 
   it('clears all saved keys', () => {
@@ -455,11 +693,21 @@ describe('Resilience & cleanup', () => {
       { sfxEnabled: false, musicEnabled: false, voiceEnabled: false },
       storage,
     );
+    saveExploreProgress(
+      {
+        carrotsEaten: 10,
+        starsCollected: 6,
+        surprisesFound: 2,
+        royalRank: 'princess',
+      },
+      storage,
+    );
 
     clearAllSavedData(storage);
 
     expect(loadUnicornConfig(storage)).toEqual(DEFAULT_UNICORN_CONFIG);
     expect(loadGameProgress(storage)).toEqual(createDefaultGameProgress());
     expect(loadAudioSettings(storage)).toEqual(DEFAULT_AUDIO_SETTINGS);
+    expect(loadExploreProgress(storage)).toEqual(createDefaultExploreProgress());
   });
 });

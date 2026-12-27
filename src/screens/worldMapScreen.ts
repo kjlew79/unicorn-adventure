@@ -2,10 +2,13 @@ import {
   CHALLENGES,
   type AppContext,
   type ChallengeMeta,
+  type RoyalRank,
   type ScreenController,
   type UnicornAnim,
+  type UnicornPose,
 } from '../types';
 import { drawUnicorn } from '../graphics/unicornRenderer';
+import { drawRoyalUnicornEffect } from '../graphics/royalOverlay';
 import {
   ParticleSystem,
   drawFluffyCloud,
@@ -77,6 +80,7 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
   let tapCount = 0;
   let lastVoiceTime = -10;
   let sparkleTimer = 0.6;
+  let royalRank: RoyalRank = 'unicorn';
 
   const particles = new ParticleSystem();
 
@@ -235,7 +239,8 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
     c.fill();
     c.restore();
 
-    drawUnicorn(c, ctx.getUnicorn(), {
+    const cfg = ctx.getUnicorn();
+    const unicornPose: UnicornPose = {
       x: unicornX,
       y: unicornY,
       scale: unicornScale,
@@ -244,7 +249,14 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
       time: elapsed,
       tilt,
       bounceOffset,
-    });
+    };
+    const hasHeadwear =
+      cfg.hat !== 'none' ||
+      cfg.accessory === 'tiara' ||
+      cfg.accessory === 'flower-crown';
+
+    drawUnicorn(c, cfg, unicornPose);
+    drawRoyalUnicornEffect(c, royalRank, unicornPose, hasHeadwear);
 
     particles.draw(c);
 
@@ -302,6 +314,8 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
       tapCount = 0;
 
       const progress = ctx.getProgress();
+      const exploreProgress = ctx.getExploreProgress();
+      royalRank = exploreProgress.royalRank;
       const earnedSet = new Set(progress.earnedStickers);
       const allStickersEarned = CHALLENGES.every((ch) => earnedSet.has(ch.id));
 
@@ -321,7 +335,7 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
       const overlay = document.createElement('div');
       overlay.className = 'world-map-overlay';
 
-      // Top HUD bar: Dress Up button + Star & 4-Sticker Progress pill
+      // Top HUD bar: Dress Up button + Star & 5-Sticker Progress pill
       const topBar = document.createElement('header');
       topBar.className = 'map-top-bar';
 
@@ -383,7 +397,72 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
         heroStage.append(champBanner);
       }
 
-      // Bottom Adventure Cards (ALL 4 unlocked in Free-Play Hub!)
+      // Bottom Adventure Hub: Featured Open-World Explorer + 5 Mini-Game Cards
+      const bottomHub = document.createElement('div');
+      bottomHub.className = 'map-bottom-hub';
+
+      const exploreBtn = document.createElement('button');
+      exploreBtn.type = 'button';
+      exploreBtn.className = `explore-world-banner${
+        royalRank === 'queen'
+          ? ' is-queen'
+          : royalRank === 'princess'
+            ? ' is-princess'
+            : ''
+      }`;
+      const rankLabel =
+        royalRank === 'queen'
+          ? 'Queen Unicorn'
+          : royalRank === 'princess'
+            ? 'Princess Unicorn'
+            : null;
+      exploreBtn.setAttribute(
+        'aria-label',
+        rankLabel ? `Explore World — ${rankLabel}` : 'Explore World',
+      );
+
+      const exploreEmblem = document.createElement('span');
+      exploreEmblem.className = 'explore-world-emblem';
+      exploreEmblem.setAttribute('aria-hidden', 'true');
+      exploreEmblem.textContent = '🗺️';
+
+      const exploreCopy = document.createElement('div');
+      exploreCopy.className = 'explore-world-copy';
+
+      const exploreTitle = document.createElement('span');
+      exploreTitle.className = 'explore-world-title';
+      exploreTitle.textContent = 'Explore World';
+
+      const exploreIcons = document.createElement('span');
+      exploreIcons.className = 'explore-world-icons';
+      exploreIcons.setAttribute('aria-hidden', 'true');
+      exploreIcons.textContent = '🥕 ⭐ 🦋 👑';
+
+      exploreCopy.append(exploreTitle, exploreIcons);
+
+      const exploreBadge = document.createElement('span');
+      exploreBadge.className = `explore-world-badge${
+        royalRank === 'queen'
+          ? ' explore-world-badge--queen'
+          : royalRank === 'princess'
+            ? ' explore-world-badge--princess'
+            : ''
+      }`;
+      exploreBadge.textContent =
+        royalRank === 'queen'
+          ? '👑 Queen'
+          : royalRank === 'princess'
+            ? '👑 Princess'
+            : '✨ Play!';
+
+      exploreBtn.append(exploreEmblem, exploreCopy, exploreBadge);
+      exploreBtn.addEventListener('click', () => {
+        ctx.sound.unlock();
+        ctx.sound.playSparkle();
+        ctx.navigate('open-world');
+      });
+
+      // Bottom Adventure Cards (ALL 5 unlocked in Free-Play Hub!)
       const cardsDeck = document.createElement('nav');
       cardsDeck.className = 'map-cards-deck';
       cardsDeck.setAttribute('aria-label', 'Choose a unicorn adventure');
@@ -440,7 +519,8 @@ export function createWorldMapScreen(ctx: AppContext): ScreenController {
         cardsDeck.append(card);
       }
 
-      overlay.append(topBar, heroStage, cardsDeck);
+      bottomHub.append(exploreBtn, cardsDeck);
+      overlay.append(topBar, heroStage, bottomHub);
       screen.append(canvas, overlay);
       container.append(screen);
 

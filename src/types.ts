@@ -386,7 +386,7 @@ export const CHALLENGE_IDS: readonly ChallengeId[] = [
   'rainbow-ballet',
 ] as const;
 
-export type ScreenId = 'customizer' | 'map' | ChallengeId;
+export type ScreenId = 'customizer' | 'map' | 'open-world' | ChallengeId;
 
 export interface ChallengeMeta {
   readonly id: ChallengeId;
@@ -478,6 +478,67 @@ export function createDefaultGameProgress(): GameProgress {
   };
 }
 
+// ============================================================================
+// Open World Exploration & Royal Progression (Princess -> Queen Unicorn)
+// ============================================================================
+
+export type RoyalRank = 'unicorn' | 'princess' | 'queen';
+
+export const ROYAL_THRESHOLDS = {
+  princess: 15,
+  queen: 35,
+} as const;
+
+export type ExploreItemKind = 'carrot' | 'star' | 'surprise';
+
+export interface ExploreProgress {
+  carrotsEaten: number;
+  starsCollected: number;
+  surprisesFound: number;
+  royalRank: RoyalRank;
+}
+
+export interface ExploreRecordResult {
+  progress: ExploreProgress;
+  totalCollected: number;
+  promotedTo: 'princess' | 'queen' | null;
+}
+
+const ROYAL_RANK_ORDER: Record<RoyalRank, number> = {
+  unicorn: 0,
+  princess: 1,
+  queen: 2,
+};
+
+export function createDefaultExploreProgress(): ExploreProgress {
+  return {
+    carrotsEaten: 0,
+    starsCollected: 0,
+    surprisesFound: 0,
+    royalRank: 'unicorn',
+  };
+}
+
+export function getExploreTotal(progress: ExploreProgress): number {
+  return progress.carrotsEaten + progress.starsCollected + progress.surprisesFound;
+}
+
+export function computeRoyalRank(
+  total: number,
+  currentRank: RoyalRank = 'unicorn',
+): RoyalRank {
+  const fromTotal: RoyalRank =
+    total >= ROYAL_THRESHOLDS.queen
+      ? 'queen'
+      : total >= ROYAL_THRESHOLDS.princess
+        ? 'princess'
+        : 'unicorn';
+
+  return ROYAL_RANK_ORDER[currentRank] > ROYAL_RANK_ORDER[fromTotal]
+    ? currentRank
+    : fromTotal;
+}
+
 export interface AudioSettings {
   sfxEnabled: boolean;
   musicEnabled: boolean;
@@ -539,6 +600,8 @@ export interface AppContext {
   setUnicorn(cfg: UnicornConfig): void;
   getProgress(): GameProgress;
   recordChallengeComplete(id: ChallengeId, stars?: number): void;
+  getExploreProgress(): ExploreProgress;
+  recordExploreItem(kind: ExploreItemKind, amount?: number): ExploreRecordResult;
   sound: SoundEngine;
   navigate(screen: ScreenId): void;
   showCelebration(opts: CelebrationOptions): void;

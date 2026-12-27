@@ -5,6 +5,9 @@ import type {
   AudioSettings,
   CelebrationOptions,
   ChallengeId,
+  ExploreItemKind,
+  ExploreProgress,
+  ExploreRecordResult,
   GameProgress,
   ScreenController,
   ScreenId,
@@ -12,10 +15,13 @@ import type {
 } from './types';
 import {
   loadAudioSettings,
+  loadExploreProgress,
   loadGameProgress,
   loadUnicornConfig,
   recordChallengeCompletion,
+  recordExploreCollection,
   saveAudioSettings,
+  saveExploreProgress,
   saveGameProgress,
   saveUnicornConfig,
 } from './state/storage';
@@ -28,6 +34,7 @@ import { createRainbowCourseGame } from './games/rainbowCourse';
 import { createStarlightHopGame } from './games/starlightHop';
 import { createSkyHoopsGame } from './games/skyHoops';
 import { createRainbowBalletGame } from './games/rainbowBallet';
+import { createOpenWorldScreen } from './games/openWorld';
 
 function bootstrap(): void {
   const appRoot = document.getElementById('app');
@@ -47,6 +54,7 @@ function bootstrap(): void {
   // Load persisted state
   let unicornConfig: UnicornConfig = loadUnicornConfig();
   let progress: GameProgress = loadGameProgress();
+  let exploreProgress: ExploreProgress = loadExploreProgress();
   const initialAudio: AudioSettings = loadAudioSettings();
 
   // Mount layout shell: screen host + persistent top-right audio HUD
@@ -121,6 +129,8 @@ function bootstrap(): void {
         return createCustomizerScreen(appContext);
       case 'map':
         return createWorldMapScreen(appContext);
+      case 'open-world':
+        return createOpenWorldScreen(appContext);
       case 'carrot-meadow':
         return createCarrotMeadowGame(appContext);
       case 'rainbow-course':
@@ -154,6 +164,20 @@ function bootstrap(): void {
 
     recordChallengeComplete(id: ChallengeId, stars = 3): void {
       progress = saveGameProgress(recordChallengeCompletion(progress, id, stars));
+    },
+
+    getExploreProgress(): ExploreProgress {
+      return { ...exploreProgress };
+    },
+
+    recordExploreItem(kind: ExploreItemKind, amount = 1): ExploreRecordResult {
+      const result = recordExploreCollection(exploreProgress, kind, amount);
+      exploreProgress = saveExploreProgress(result.progress);
+      return {
+        progress: { ...exploreProgress },
+        totalCollected: result.totalCollected,
+        promotedTo: result.promotedTo,
+      };
     },
 
     sound,

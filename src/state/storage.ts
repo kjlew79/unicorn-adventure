@@ -9,16 +9,23 @@ import {
   MANE_COLORS,
   MANE_STYLES,
   WING_STYLES,
+  computeRoyalRank,
+  createDefaultExploreProgress,
   createDefaultGameProgress,
+  getExploreTotal,
   type AccessoryStyle,
   type AudioSettings,
   type BodyColorId,
   type ChallengeId,
+  type ExploreItemKind,
+  type ExploreProgress,
+  type ExploreRecordResult,
   type GameProgress,
   type HatStyle,
   type HornStyle,
   type ManeColorId,
   type ManeStyle,
+  type RoyalRank,
   type UnicornConfig,
   type WingStyle,
 } from '../types';
@@ -27,6 +34,7 @@ export const STORAGE_KEYS = {
   unicorn: 'unicorn-adventure:unicorn:v1',
   progress: 'unicorn-adventure:progress:v1',
   audio: 'unicorn-adventure:audio:v1',
+  explore: 'unicorn-adventure:explore:v1',
 } as const;
 
 export interface StorageLike {
@@ -43,6 +51,7 @@ const VALID_WING_STYLES = new Set<string>(WING_STYLES.map((s) => s.id));
 const VALID_ACCESSORIES = new Set<string>(ACCESSORIES.map((a) => a.id));
 const VALID_HATS = new Set<string>(HAT_STYLES.map((h) => h.id));
 const VALID_CHALLENGE_IDS = new Set<string>(CHALLENGE_IDS);
+const VALID_ROYAL_RANKS = new Set<string>(['unicorn', 'princess', 'queen']);
 
 function getDefaultStorage(): StorageLike | null {
   try {
@@ -273,8 +282,91 @@ export function saveAudioSettings(
   return sanitized;
 }
 
+export function sanitizeExploreProgress(raw: unknown): ExploreProgress {
+  const defaults = createDefaultExploreProgress();
+  if (!isRecord(raw)) {
+    return defaults;
+  }
+
+  const carrotsEaten = sanitizeNonNegativeInt(raw.carrotsEaten, 0);
+  const starsCollected = sanitizeNonNegativeInt(raw.starsCollected, 0);
+  const surprisesFound = sanitizeNonNegativeInt(raw.surprisesFound, 0);
+
+  const storedRank: RoyalRank =
+    typeof raw.royalRank === 'string' && VALID_ROYAL_RANKS.has(raw.royalRank)
+      ? (raw.royalRank as RoyalRank)
+      : 'unicorn';
+
+  const total = carrotsEaten + starsCollected + surprisesFound;
+  const royalRank = computeRoyalRank(total, storedRank);
+
+  return {
+    carrotsEaten,
+    starsCollected,
+    surprisesFound,
+    royalRank,
+  };
+}
+
+export function loadExploreProgress(
+  storage?: StorageLike | null,
+): ExploreProgress {
+  return sanitizeExploreProgress(safeReadJson(STORAGE_KEYS.explore, storage));
+}
+
+export function saveExploreProgress(
+  progress: ExploreProgress,
+  storage?: StorageLike | null,
+): ExploreProgress {
+  const sanitized = sanitizeExploreProgress(progress);
+  safeWriteJson(STORAGE_KEYS.explore, sanitized, storage);
+  return sanitized;
+}
+
+export function recordExploreCollection(
+  progress: ExploreProgress,
+  kind: ExploreItemKind,
+  amount = 1,
+): ExploreRecordResult {
+  const safeProgress = sanitizeExploreProgress(progress);
+  const prevRank = safeProgress.royalRank;
+  const safeAmount = sanitizeNonNegativeInt(amount, 0);
+
+  const updated: ExploreProgress = {
+    carrotsEaten:
+      kind === 'carrot'
+        ? safeProgress.carrotsEaten + safeAmount
+        : safeProgress.carrotsEaten,
+    starsCollected:
+      kind === 'star'
+        ? safeProgress.starsCollected + safeAmount
+        : safeProgress.starsCollected,
+    surprisesFound:
+      kind === 'surprise'
+        ? safeProgress.surprisesFound + safeAmount
+        : safeProgress.surprisesFound,
+    royalRank: prevRank,
+  };
+
+  const totalCollected = getExploreTotal(updated);
+  const nextRank = computeRoyalRank(totalCollected, prevRank);
+  updated.royalRank = nextRank;
+
+  const promotedTo: 'princess' | 'queen' | null =
+    nextRank !== prevRank && (nextRank === 'princess' || nextRank === 'queen')
+      ? nextRank
+      : null;
+
+  return {
+    progress: updated,
+    totalCollected,
+    promotedTo,
+  };
+}
+
 export function clearAllSavedData(storage?: StorageLike | null): void {
   safeRemove(STORAGE_KEYS.unicorn, storage);
   safeRemove(STORAGE_KEYS.progress, storage);
   safeRemove(STORAGE_KEYS.audio, storage);
+  safeRemove(STORAGE_KEYS.explore, storage);
 }
